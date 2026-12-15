@@ -1,0 +1,389 @@
+# InstaPila — Proposta do Sistema
+
+> Versão 1.6 · 15/12/2026 · Status: proposta de produto fechada (pendências listadas na seção 12)
+
+---
+
+## 1. Visão
+
+O **InstaPila** é um sistema de finanças para casais (e, no futuro, grupos que dividem despesas), entregue como **PWA**, que registra **quem pagou** e **de quem era** cada gasto — até o nível do item da nota fiscal —, com divisões **negociadas entre as pessoas** por meio de confirmação, contestação e acordo.
+
+Objetivos:
+
+- **Visibilidade:** saber para onde o dinheiro foi — por categoria, estabelecimento, pessoa e produto.
+- **Justiça:** tornar visível o esforço financeiro de cada um, inclusive o que é pago e não cobrado.
+- **Acerto:** saber, a qualquer momento, quem deve a quem, e quitar isso de forma registrada.
+
+O projeto nasce pensado para virar um **SaaS** e também serve como projeto de aprendizado do ciclo completo (front, back, banco, CI/CD, infraestrutura e observabilidade).
+
+---
+
+## 2. Problema
+
+- Uma pessoa costuma pagar a maior parte das despesas, mas isso não é registrado e se perde; no fim do mês parece que ela não pagou nada.
+- A fatura do cartão mistura gastos de cada um com gastos compartilhados, sem forma prática de separar.
+- Os gastos aparecem como valores soltos ("R$ 800 no mercado"), sem detalhe de onde o dinheiro realmente foi.
+- Registrar tudo manualmente é trabalhoso — se registrar for difícil, a ferramenta é abandonada.
+
+---
+
+## 3. Conceitos centrais
+
+### 3.1 Lar (grupo)
+Espaço compartilhado onde as despesas acontecem. É a unidade de isolamento do SaaS (inquilino). O modelo suporta N membros; o produto inicial é pensado para 2 (casal). **Cada usuário participa de um único lar.**
+
+### 3.2 Fonte de pagamento
+Meio pelo qual o dinheiro sai: cartão de crédito, débito, Pix, dinheiro, boleto. **Toda fonte tem um único dono** — não existem contas ou cartões conjuntos no modelo.
+
+Cartões de crédito exigem **dia de fechamento** e **dia de vencimento**, usados para determinar em qual fatura (e portanto em qual mês) cada compra cai.
+
+### 3.3 Despesa e itens
+- **Despesa:** um gasto com data, estabelecimento, local, categoria, fonte de pagamento e quem pagou.
+- **Item:** linha da despesa (ex.: produto da nota fiscal). Cada item tem dono, categoria e divisão próprios.
+
+### 3.4 Os três valores de um item
+
+| Valor | Significado | Exemplo |
+|---|---|---|
+| **Valor real** | Quanto o item custou | R$ 100 |
+| **Parte do outro** | Quanto do consumo pertence à outra pessoa | R$ 100 |
+| **Valor cobrado** | Quanto quem pagou decidiu cobrar | R$ 20 |
+
+A diferença entre *parte do outro* e *valor cobrado* é a **cortesia** (R$ 80 no exemplo). A cortesia:
+
+- **nunca desaparece** — fica registrada como valor assumido por quem pagou;
+- **é visível para as duas pessoas** ("item R$ 100 · cobrado R$ 20 · cortesia R$ 80");
+- compõe os relatórios ("você pagou R$ 4.200; R$ 1.350 eram dela; cobrou R$ 600; assumiu R$ 750 em cortesias").
+
+### 3.5 Atribuição padrão
+Ao lançar ou escanear uma nota, **todos os itens pertencem e são pagos por quem lançou**. O usuário só marca os itens que são do outro ou compartilhados.
+
+### 3.6 Modos de divisão (configurável por lar)
+- **Divisão livre (padrão):** quem paga decide, item a item, o que é de quem e quanto cobrar.
+- **Divisão total:** tudo é dividido automaticamente por uma regra (50/50, proporcional à renda ou percentual fixo), com ajuste caso a caso. As partes atribuídas ao outro **seguem o fluxo de confirmação** normalmente (4.1).
+- **Regras por categoria (opcional):** sugestões automáticas, ex.: "mercado = 50/50", "farmácia = de quem comprou". Sempre podem ser sobrescritas.
+
+### 3.7 Competência (regime de caixa)
+A despesa pertence ao **mês em que o dinheiro sai**:
+
+- Débito, Pix, dinheiro: mês da data do pagamento.
+- **Cartão de crédito: mês da fatura** em que a compra cai, calculado pelo dia de fechamento do cartão.
+  - Ex.: cartão fecha dia 3 e vence dia 10; compra em 20/11 → fatura de 10/12 → conta em **dezembro**.
+
+### 3.8 Saldo
+- Soma dos valores cobrados **confirmados**, menos os acertos realizados.
+- É **acumulado e compensável entre meses**: se ela deve R$ 200 de outubro e você deve R$ 50 de novembro, o saldo é "ela deve R$ 150".
+- Valores pendentes ou em negociação **não entram** no saldo.
+
+---
+
+## 4. Fluxo de confirmação
+
+Princípio: **nada é cobrado de alguém sem que essa pessoa veja e concorde.**
+
+### 4.1 Quando há fluxo
+- Despesa com **alguma parte atribuída a outro membro** → precisa de confirmação.
+- Despesa **100% de quem lançou** → nasce confirmada (exceto lançamento atrasado, ver 6).
+- **Reduzir uma cobrança** (inclusive zerar, virando cortesia) **nunca precisa de acordo** — é aplicada na hora.
+
+### 4.2 Estados
+
+```mermaid
+stateDiagram-v2
+    state "Aguardando confirmação" as aguardando
+    state "Em revisão" as revisao
+    state "Em negociação 💬" as negociacao
+    state "Confirmado ✅" as confirmado
+    state "Acordado ✅" as acordado
+
+    [*] --> aguardando: quem pagou atribui parte ao outro
+    aguardando --> confirmado: devedor confirma
+    aguardando --> revisao: devedor contesta (rodadas 1 e 2)
+    revisao --> aguardando: autor ajusta e reenvia
+    aguardando --> negociacao: contestado de novo após a 2ª rodada
+    negociacao --> acordado: ambos registram o MESMO valor e confirmam
+
+    aguardando --> confirmado: quem pagou reduz a cobrança
+    revisao --> confirmado: quem pagou reduz a cobrança
+    negociacao --> confirmado: quem pagou reduz até a proposta do outro
+    confirmado --> aguardando: quem pagou aumenta a cobrança
+```
+
+O estado é **por item e por pessoa**. Reduzir a cobrança (inclusive zerar, virando cortesia) nunca precisa de acordo, então confirma o item na hora; aumentar uma cobrança já confirmada exige nova confirmação.
+
+### 4.3 Regras
+- **Contestação é por item**, não por nota: itens não contestados são confirmados normalmente; só o item em disputa fica pendente.
+- A pessoa notificada vê **a nota inteira** (local, data, todos os itens), com seus itens em destaque, e pode confirmar tudo ou contestar itens específicos com comentário.
+- Todo o histórico (quem alterou o quê, quando e por quê) fica registrado na despesa.
+- **Simetria:** todos os membros têm os mesmos poderes — qualquer um lança, atribui, confirma e contesta.
+- **Quem lança é quem pagou:** cada membro lança as despesas que pagou (regra do sistema, pode evoluir).
+
+### 4.4 Negociação
+Após **2 rodadas** de contestação sem acordo, abre-se um **chat interno ligado ao item** (ou à nota, se vários itens estiverem em disputa):
+
+- Mensagens livres + um campo fixo **"minha proposta: R$ \_\_"** por pessoa, sempre visível no topo:
+  > Fabrício propõe **R$ 30** · Esposa propõe **R$ 15**
+- Quando as propostas ficam **iguais**, aparece **"Fechar acordo"** para ambos; o item só vira **Acordado** quando **todos confirmam**.
+- Se alguém altera a proposta após concordar, a confirmação é desfeita.
+- Itens em negociação há muitos dias geram **lembretes** para os envolvidos.
+- O histórico do chat e das propostas é **imutável**, mesmo após o acordo.
+
+### 4.5 O que um item pendente bloqueia
+- **Uso diário: nunca bloqueado** — lançar, escanear e consultar sempre funcionam.
+- **Relatórios do dia a dia:** disponíveis, mas marcados como **"Provisório — N itens em negociação"**, com os valores em disputa exibidos à parte (fora dos totais de qualquer pessoa).
+- **Relatório oficial do mês:** só existe após o **fechamento** (seção 5), que exige zero pendências.
+
+---
+
+## 5. Fechamento do mês
+
+### 5.1 Condições (em ordem)
+1. **Nenhum item pendente** — tudo confirmado ou acordado.
+2. **Saldo quitado** — o que um deve ao outro foi pago (acerto) ou perdoado (cortesia).
+3. **Todos os membros confirmam** o fechamento.
+
+```mermaid
+stateDiagram-v2
+    state "Aberto" as aberto
+    state "Aguardando acerto" as acerto
+    state "Aguardando confirmação" as confirmacao
+    state "Fechado 🔒" as fechado
+
+    [*] --> aberto
+    aberto --> acerto: sem itens pendentes
+    acerto --> confirmacao: saldo = 0 (acerto ou perdão)
+    confirmacao --> fechado: todos os membros confirmam
+    fechado --> [*]
+```
+
+### 5.2 Acerto
+- Quem deve registra o pagamento ("paguei R$ 420 via Pix").
+- **Quem recebe confirma** o recebimento — só então o saldo é baixado.
+- Acertos podem ser parciais.
+
+### 5.3 Perdão
+O credor pode zerar total ou parcialmente o saldo. O valor perdoado vira **cortesia** e permanece no histórico e nos relatórios.
+
+### 5.4 Mês fechado
+- Valores **congelados** (imutáveis).
+- Gera o **relatório oficial**: quem pagou o quê, quem consumiu o quê, cortesias, contas fixas (previsto × realizado), para onde foi o dinheiro.
+
+### 5.5 Não trancar o usuário
+- Um mês não fechado **não impede** o uso do mês seguinte; o app apenas avisa ("outubro ainda está em aberto").
+
+---
+
+## 6. Lançamento atrasado
+
+Despesa cuja competência (seção 3.7) cai em um **mês já fechado**:
+
+- Entra no **mês atual**, preservando a data original da compra.
+- **Sempre exige aprovação dos demais membros**, mesmo que a despesa seja 100% de quem lançou — pois altera um mês que os outros já consideram em andamento.
+  > "Fabrício quer incluir em dezembro uma nota de 28/10 (R$ 85). Aprovar?"
+- Para cartão de crédito, o atraso é avaliado pelo **mês da fatura** da compra.
+
+---
+
+## 7. Contas fixas, renda e onboarding
+
+### 7.1 Onboarding
+Na primeira entrada:
+1. Criar o lar e convidar o(s) outro(s) membro(s).
+2. Escolher o modo de divisão (3.6).
+3. Cadastrar fontes de pagamento (cartões com fechamento e vencimento).
+4. Marcar e preencher **contas fixas** a partir de uma lista pré-configurada.
+5. Instalar o PWA na tela inicial (necessário para notificações no iPhone).
+
+### 7.2 Contas fixas (contas a pagar)
+Lista pronta para o usuário apenas marcar e preencher:
+
+- **Moradia:** aluguel/financiamento, condomínio, IPTU
+- **Consumo:** luz, água, gás
+- **Serviços:** internet, celular, streaming
+- **Outros:** plano de saúde, academia, escola, seguro do carro
+
+Cada conta tem: valor (fixo ou estimado), dia de vencimento, quem paga normalmente e divisão padrão.
+
+Mensalmente o sistema **gera as contas previstas**:
+- **Fixas:** valor já preenchido; o usuário só marca como paga.
+- **Variáveis:** o sistema pede o valor do mês (futuro: leitura do código de barras da conta/boleto).
+
+Resultado: um **previsto × realizado** ("faltam R$ 1.200 em contas fixas até dia 10").
+
+### 7.3 Renda
+Cada membro registra sua renda (salário, extras). Base para relatórios e para a divisão proporcional à renda. **O detalhe da renda é privado** de quem registrou; os outros membros veem só o resultado usado na divisão proporcional.
+
+---
+
+## 8. Casos de uso
+
+| # | Caso de uso | Resumo |
+|---|---|---|
+| UC1 | Fotografar a nota (NFC-e) | Foto do cupom → OCR extrai itens e valores, QR Code dá a chave; usuário revisa, marca itens do outro e valores cobrados (ver 9.1) |
+| UC2 | Lançamento manual rápido | Valor, descrição, categoria, fonte, divisão — em poucos toques |
+| UC3 | Classificar fatura do cartão | Importar fatura e marcar cada lançamento (meu / do outro / compartilhado) |
+| UC4 | Conciliar nota × fatura | Ligar a nota escaneada ao lançamento da fatura, sem duplicar |
+| UC5 | Confirmar / contestar / negociar | Fluxo da seção 4 |
+| UC6 | Acertar ou perdoar saldo | Seções 5.2 e 5.3 |
+| UC7 | Fechar o mês | Seção 5 |
+| UC8 | Aprovar lançamento atrasado | Seção 6 |
+| UC9 | Contas fixas | Configuração no onboarding e geração mensal |
+| UC10 | Registrar renda | Seção 7.3 |
+| UC11 | Relatórios | Por categoria, estabelecimento, pessoa, produto; pagou × consumiu; cortesias |
+| UC12 | Onboarding | Seção 7.1 |
+
+---
+
+## 9. Viabilidade técnica
+
+### 9.1 Importação de notas (NFC-e) — decisão: foto + OCR
+
+**Decisão:** os itens da nota são importados a partir de uma **foto do cupom**, processada por **OCR gratuito e auto-hospedado** (PaddleOCR) no servidor. O **QR Code**, lido da mesma foto, complementa com a chave de acesso. Não há dependência de portal da SEFAZ, de API paga nem de loja de aplicativos, e funciona em **qualquer estado**.
+
+#### Caminhos avaliados e descartados
+
+| Caminho | Resultado | Motivo |
+|---|---|---|
+| Ler a página da SEF/SC pelo servidor | ❌ Descartado | O portal exige captcha (Cloudflare Turnstile) antes de mostrar a nota; contornar não é opção |
+| API Serpro "Consulta NF-e" | ❌ Descartado | Paga, exige e-CNPJ e retorna **somente modelo 55** (não cobre NFC-e) |
+| APIs comerciais de NFC-e | ❌ Descartado | Custo por consulta; decisão de não pagar API |
+| App nativo com navegador interno | ❌ Descartado por ora | Exige publicação em lojas (Google Play, App Store) e Mac para iOS — investimento não desejado agora |
+| Extensão de navegador | ❌ Descartado | Chrome Android e Safari iOS não suportam extensões (sem app nativo) |
+| Bookmarklet "Enviar para o InstaPila" | ⏸️ Alternativa futura | Viável, mas exige configuração pelo usuário; pode complementar o OCR |
+
+#### Spike de OCR (14/12/2026)
+Teste com **1 cupom real** (Rede Top Supermercados, Ibirama/SC, 23 itens) em **condição de pior caso**: nota antiga com papel térmico desbotado, foto sem cuidado e sombra forte sobre metade do cupom — difícil de ler até a olho nu.
+
+| Motor | Linhas encontradas | Totais corretos | Unit. + total corretos (após autocorreção) | Tempo (CPU local) |
+|---|---|---|---|---|
+| Tesseract (português) | 0/23 | 0/23 | — | ~1–5 s |
+| RapidOCR (PaddleOCR, modelo padrão) | 19/23 | 18/23 | — | ~7 s |
+| **PaddleOCR (português, modelo médio)** | **22/23** | **22/23** | **22/23** | ~100 s |
+| PaddleOCR (português, modelo leve) | 21/23 | 21/23 | 21/23 | ~38 s |
+| RapidOCR (modelo padrão) + mesma autocorreção | 19/23 | 18/23 | 17/23 | ~8 s |
+
+- **QR Code:** lido com zxing-cpp, mas **só após pré-processamento** (recorte, ampliação, contraste).
+- **Item não encontrado** identificado pela conferência: soma dos itens R$ 295,03 × subtotal R$ 314,02 → falta **exatamente R$ 18,99** (o item ausente).
+- **Motor × modelo:** a lentidão vem do motor (PaddleOCR sem aceleração no Windows), não do modelo; o RapidOCR é rápido por usar ONNX Runtime, mas seu modelo padrão (chinês + inglês) perde itens e gera descrições ilegíveis. Os acentos não influenciam: o cupom térmico já é impresso sem acentos (ver P8).
+- **Descrições:** com ruído ("Pao eite 400g", "Que1jo T:re) 300g") — exigem tratamento adicional.
+- **Conclusão:** viável como **importação assistida**. Em condição ruim, os valores ficaram praticamente 100% corretos após a conferência; em notas recentes e bem fotografadas, espera-se resultado melhor (a confirmar com mais amostras).
+
+#### Pipeline proposto
+1. **Captura (PWA):** câmera com guia de enquadramento e orientações ("sem sombra, cupom reto, luz uniforme"); cupons longos em várias fotos.
+2. **Pré-processamento (servidor):** correção de inclinação, remoção de sombra, contraste.
+3. **QR Code:** chave de acesso → UF, CNPJ do emissor, mês/ano, número da nota; CNPJ → nome, endereço e cidade (consulta pública).
+4. **OCR:** PaddleOCR com modelo para português.
+5. **Interpretação:** agrupa o texto em linhas e extrai código (EAN), descrição, quantidade, unidade (Un/Kg), valor unitário e total; trata linhas de desconto (ex.: "Desconto Clube") associando-as ao item anterior.
+6. **Conferência e autocorreção:**
+   - o **total do item nunca é alterado** (campo mais confiável);
+   - quantidade × unitário = total — corrige o unitário ou a quantidade trocando dígitos tipicamente confundidos pelo OCR (9↔5, 3↔8 etc.);
+   - quantidade deduzida quando não lida (total ÷ unitário);
+   - soma dos itens − descontos = total da nota; a diferença aponta itens faltantes ("falta 1 item de R$ 18,99").
+7. **Processamento assíncrono:** o usuário fotografa e segue; recebe notificação quando a nota estiver pronta para revisão.
+8. **Revisão:** a tela de revisão é a mesma onde o usuário atribui itens ao outro membro; linhas duvidosas aparecem destacadas.
+
+#### Recomendação de uso
+Fotografar **logo após a compra** (no caixa ou no carro), antes de o papel térmico desbotar.
+
+### 9.2 Fatura do cartão (Caixa)
+- **Pendente:** verificar quais formatos a Caixa disponibiliza (PDF, CSV, OFX).
+- CSV/OFX: importação simples. PDF: viável, porém frágil (depende do layout).
+- Médio prazo: **Open Finance** via agregador, cobrindo qualquer banco.
+
+### 9.3 PWA
+- Câmera, captura de foto e leitura de QR Code funcionam no navegador.
+- **Notificações push:** Android e iPhone (iOS 16.4+), sendo que no iPhone o PWA precisa estar **instalado na tela inicial**.
+- Fallback: notificações dentro do app e por e-mail.
+
+### 9.4 Lançamento por voz — pós-MVP
+**Ideia:** lançar uma despesa falando, ex.: *"paguei 87 e 50 de gasolina no cartão Caixa, divide meio a meio"*. A frase é interpretada e vira uma **tela de confirmação pré-preenchida** (valor, descrição, fonte de pagamento, divisão), nunca um lançamento direto.
+
+**Uso indicado:** despesas sem cupom ou de um item só (combustível, feira, Pix, almoço). Para cupons longos, a **foto + OCR (9.1) continua sendo o caminho**: ditar dezenas de itens é lento e propenso a erro. Voz e foto se complementam.
+
+**Viabilidade sem serviço pago:**
+
+| Etapa | Opção | Observações |
+|---|---|---|
+| Voz → texto | Microfone do teclado do celular (Gboard / iOS) | Zero custo e zero código: o usuário dita em um campo de texto |
+| Voz → texto | Whisper self-hosted (faster-whisper / whisper.cpp) | Bom em pt-BR; roda como worker na mesma fila do OCR; disputa CPU com ele — medir |
+| Voz → texto | Web Speech API do navegador | Descartada como base: envia o áudio ao Google/Apple, ausente no Firefox, instável em PWA no iOS |
+| Voz → texto | Whisper no próprio celular (transformers.js/WebGPU) | Descartada por ora: download pesado do modelo e lento em celulares médios |
+| Texto → despesa | Parser por regras (valores, fontes de pagamento cadastradas, expressões como "meio a meio", "é tudo dela", "cortesia") | Resolve frases curtas, custo zero |
+| Texto → despesa | LLM pequeno self-hosted (ex.: Qwen 3B–7B via llama.cpp/Ollama) gerando JSON | Entende frases livres; consome RAM/CPU do servidor — só se as regras ficarem limitadas |
+
+**Evolução proposta:**
+1. Campo de **lançamento rápido** em texto livre + parser por regras; o usuário usa o ditado do teclado.
+2. Botão de gravar no app com **faster-whisper** no worker.
+3. LLM pequeno local para interpretar a frase, se necessário.
+
+**Arquitetura:** a transcrição será um **serviço separado** (voz-api + worker-voz), independente do OCR e do app, para poder trocar de hospedagem ou escalar sozinho. A interpretação da frase é regra de negócio e fica no app. Detalhes em [arquitetura, 4.8](arquitetura.md).
+
+---
+
+## 10. SaaS — cuidados desde o início
+- **Multi-inquilino:** todo dado pertence a um lar, com isolamento rígido.
+- **LGPD:** dados financeiros são sensíveis — consentimento, exportação e exclusão de dados, criptografia em trânsito e em repouso.
+- **Monetização (futuro):** freemium (ex.: limite de notas escaneadas/mês) e plano pago (Open Finance, relatórios avançados, histórico ilimitado).
+
+---
+
+## 11. Fases
+
+### Fase 0 — spike de viabilidade
+- ✅ Consulta na SEF/SC: inviável (captcha) — ver 9.1.
+- ✅ Foto + OCR: viável com 1 nota em pior caso — ver 9.1.
+- ⏳ Validar o OCR com mais amostras (notas recentes e de outros tipos de estabelecimento).
+
+### MVP — resolver a dor principal
+- Lar, convite, autenticação
+- **Importação de notas por foto + OCR, com QR Code e conferência de totais (UC1)** — principal diferencial do produto
+- Fontes de pagamento (com fechamento/vencimento de cartão)
+- Lançamento manual com quem pagou, de quem é e valor cobrado
+- Fluxo de confirmação, contestação e negociação, com notificações
+- Saldo acumulado, acerto (com confirmação), perdão e cortesia
+- Fechamento do mês e lançamento atrasado
+- Contas fixas com onboarding pré-configurado; renda
+- Relatórios mensais simples (provisório × oficial)
+
+### Fase 2 — automação
+- Importação da fatura Caixa
+- Conciliação nota × fatura
+- Regras por categoria e sugestões automáticas
+- Lançamento por voz / texto livre (9.4)
+
+### Fase 3 — SaaS
+- Open Finance
+- Bookmarklet como forma alternativa de importação (se fizer sentido)
+- Planos e cobrança
+- Relatórios por produto e histórico de preços
+- Orçamentos e metas por categoria
+
+### Fora do escopo (por enquanto)
+- **Compras parceladas**
+- Investimentos
+- Contas ou cartões conjuntos
+- NF-e modelo 55
+
+---
+
+## 12. Pendências
+
+| # | Pendência | Quando |
+|---|---|---|
+| P1 | Formatos de exportação da fatura do cartão Caixa | Antes da Fase 2 |
+| P2 | ~~Spike de viabilidade da NFC-e na SEF/SC~~ — concluído: portal com captcha; decisão por foto + OCR (9.1) | ✅ Concluído |
+| P5 | Validar o OCR com mais amostras (notas recentes, farmácia, padaria etc.) | Fase 0 — antes do MVP |
+| P6 | Melhorar descrições dos itens: correção de trocas típicas (1→i, 0→o) e/ou busca do nome pelo código EAN em base pública (ex.: Open Food Facts — cobertura a verificar) | MVP |
+| P7 | Tempo de processamento do OCR (~100 s em CPU local): medir no servidor Linux, avaliar aceleração, modelo leve e redução da ampliação da imagem | Antes da escolha de infraestrutura |
+| P8 | **Melhoria importante:** converter o modelo português do PaddleOCR para ONNX (paddle2onnx) e rodá-lo no RapidOCR/ONNX Runtime, buscando a precisão do modelo português (22/23) com tempo próximo do modelo rápido (~8 s). Comparativo de referência no item 9.1 | Após o MVP estar rodando |
+| P9 | Spike de lançamento por voz (9.4): 5–10 áudios reais, faster-whisper `small` × `medium` no servidor — tempo, precisão da transcrição e da extração (valor, fonte, divisão) | Após o MVP estar rodando |
+| P3 | Comportamento de compras parceladas | Quando o recurso entrar no escopo |
+| P4 | Definir o "algo importante" bloqueado por pendências além dos relatórios, se surgir ideia melhor | Aberto |
+
+---
+
+## 13. Próximos passos
+1. Concluir a Fase 0: validar o OCR com mais fotos (P5).
+2. Modelo de dados — em andamento: [modelo-de-dados.md](modelo-de-dados.md).
+3. Arquitetura e escolha de stack.
+4. Planejamento do MVP (backlog).

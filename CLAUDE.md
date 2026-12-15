@@ -4,6 +4,12 @@ Finanças para casais: registra **quem pagou** e **de quem era** cada gasto, at�
 
 **Fase atual:** definição de produto e arquitetura — ainda **sem código**. Não escrever código de aplicação sem aprovação explícita do usuário.
 
+## Onde paramos (ler primeiro)
+
+@docs/onde-paramos.md
+
+Ao abrir uma sessão, use esse arquivo para saber o que foi feito por último e qual é o próximo assunto. **Ao terminar cada tarefa**, atualize-o: o que foi feito, o próximo assunto e as pendências, com a data.
+
 ## Documentos do projeto (fonte da verdade)
 
 Os documentos abaixo são carregados em toda sessão. Antes de propor ou decidir algo, confira o que já está registrado neles.

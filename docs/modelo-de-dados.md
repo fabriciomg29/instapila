@@ -1,6 +1,6 @@
 # InstaPila — Modelo de Dados
 
-> Versão 0.2 · 15/12/2026 · Status: questões Q1–Q8 respondidas (seção 12); pronto para revisão final
+> Versão 0.6 · 17/12/2026 · Status: questões Q1–Q8 respondidas (seção 12); ajustes do spike 2 de OCR; avaliação de qualidade da foto (`nota.qualidade_captura`); envio sem internet (`nota.id_cliente`, `capturada_em`, `despesa.id_cliente`, `criada_no_aparelho_em`); pronto para revisão final
 > Complementa a [proposta do sistema](proposta.md) (regras de negócio) e a [arquitetura](arquitetura.md) (fila, serviços, observabilidade).
 
 ---
@@ -225,6 +225,8 @@ Despesa sem CNPJ (lançamento manual) usa só o texto livre `despesa.descricao`.
 | `pagador_id` | uuid | FK `membro` — **sempre o dono da fonte** (regra do sistema) |
 | `fonte_id` | uuid | FK `fonte_pagamento` |
 | `origem` | enum | `manual` · `nota_foto` · `conta_fixa` · `voz` (pós-MVP) · `fatura` (Fase 2) |
+| `id_cliente` | uuid | gerado no celular para lançamentos manuais; **`unique (autor_id, id_cliente)`** — reenviar da fila offline devolve a mesma despesa (arquitetura, 5.2). Nulo quando criada pelo servidor |
+| `criada_no_aparelho_em` | timestamptz | quando foi lançada no celular (pode ser antes de `criado_em`, se ficou na fila sem internet) |
 | `descricao` | text | ex.: "Gasolina", ou nome da loja |
 | `estabelecimento_id` | uuid | opcional |
 | `categoria_id` | uuid | categoria padrão dos itens |
@@ -317,8 +319,12 @@ Representa o **processo de importação**; a despesa só nasce quando o usuário
 | `lar_id` | uuid | FK |
 | `criado_por` | uuid | FK `membro` |
 | `status` | enum | ver diagrama abaixo |
-| `chave_acesso` | char(44) | do QR Code; **`unique (lar_id, chave_acesso)`** — impede importar o mesmo cupom duas vezes |
-| `resultado` | jsonb | cópia do JSON do OCR (arquitetura, 6.3), gravada pelo `jobs` |
+| `chave_acesso` | char(44) | do QR Code (lido ao vivo no PWA ou na foto) ou dos 44 dígitos impressos, **só com dígito verificador válido**; **`unique (lar_id, chave_acesso)`** — impede importar o mesmo cupom duas vezes. Lida no PWA, permite recusar a duplicata **antes do upload** |
+| `origem_chave` | enum | `qr_pwa` · `qr_foto` · `texto` |
+| `id_cliente` | uuid | gerado no celular ao tirar a foto; **`unique (criado_por, id_cliente)`** — repetir o envio da fila offline devolve a mesma nota (arquitetura, 5.2) |
+| `capturada_em` | timestamptz | quando a foto foi tirada (pode ser bem antes de `criado_em`, se ficou na fila sem internet) |
+| `qualidade_captura` | jsonb | medidas da avaliação no PWA (resolução, sombra, exposição, enquadramento, QR lido) e se o usuário escolheu "usar mesmo assim" (arquitetura, 5.1). Só números — calibra os limites (proposta, P11) |
+| `resultado` | jsonb | cópia do JSON do OCR (arquitetura, 6.3), gravada pelo `jobs`. **Só campos estruturados** — nunca texto bruto, CPF ou número de cartão (arquitetura, C21) |
 | `despesa_id` | uuid | preenchido ao lançar |
 | `criado_em` | timestamptz | |
 

@@ -1,6 +1,6 @@
 # InstaPila — Proposta do Sistema
 
-> Versão 1.6 · 15/12/2026 · Status: proposta de produto fechada (pendências listadas na seção 12)
+> Versão 1.11 · 17/12/2026 · Status: proposta de produto fechada (pendências listadas na seção 12)
 
 ---
 
@@ -220,7 +220,7 @@ Cada membro registra sua renda (salário, extras). Base para relatórios e para 
 | # | Caso de uso | Resumo |
 |---|---|---|
 | UC1 | Fotografar a nota (NFC-e) | Foto do cupom → OCR extrai itens e valores, QR Code dá a chave; usuário revisa, marca itens do outro e valores cobrados (ver 9.1) |
-| UC2 | Lançamento manual rápido | Valor, descrição, categoria, fonte, divisão — em poucos toques |
+| UC2 | Lançamento manual rápido | Valor, descrição, categoria, fonte, divisão — em poucos toques; funciona sem internet (9.3) |
 | UC3 | Classificar fatura do cartão | Importar fatura e marcar cada lançamento (meu / do outro / compartilhado) |
 | UC4 | Conciliar nota × fatura | Ligar a nota escaneada ao lançamento da fatura, sem duplicar |
 | UC5 | Confirmar / contestar / negociar | Fluxo da seção 4 |
@@ -268,17 +268,50 @@ Teste com **1 cupom real** (Rede Top Supermercados, Ibirama/SC, 23 itens) em **c
 - **Descrições:** com ruído ("Pao eite 400g", "Que1jo T:re) 300g") — exigem tratamento adicional.
 - **Conclusão:** viável como **importação assistida**. Em condição ruim, os valores ficaram praticamente 100% corretos após a conferência; em notas recentes e bem fotografadas, espera-se resultado melhor (a confirmar com mais amostras).
 
+#### Spike 2 (16/12/2026) — segunda nota e novo parser
+Segunda amostra: **cupom de outro supermercado de Ibirama/SC**, 6 itens, 4 deles com desconto ("DESCONTO -18,24% R$ -6,00" seguido do valor líquido), pago com cartão de crédito. Foto recente, papel em bom estado, mas a imagem chegou **comprimida (1204 × 1600 px, ~95 KB — típico de foto enviada pelo WhatsApp)**. As duas fotos foram processadas de novo com um **parser revisado** (descontos com valor líquido, valor a pagar, quantidade de itens, forma de pagamento, chave de acesso pelo texto impresso).
+
+**Cupom 2 (bom estado, imagem comprimida):**
+
+| Motor | Ampliação | Itens | Unit. + total + desconto | Descrição¹ | Fecha com "Valor a pagar" | Chave pelo texto | Tempo |
+|---|---|---|---|---|---|---|---|
+| RapidOCR (modelo padrão) | 1× | 6/6 | 6/6 | 94% | ✅² | ✅ | **~5 s** |
+| RapidOCR (modelo padrão) | 2× | 6/6 | 6/6 | 94% | ✅ | ✅ | ~7 s |
+| PaddleOCR português leve | 1× | 6/6 | 6/6 | 98% | ✅ | ✅ | ~33 s |
+| PaddleOCR português médio | 1× | 6/6 | 6/6 | **100%** | ✅ | ✅ | ~71 s |
+| PaddleOCR português médio | 2× | 6/6 | 6/6 | 100% | ✅ | ❌ 43/44 — **recusada pelo dígito verificador** | ~218 s |
+
+¹ Semelhança média com o texto impresso, após correções simples (0→O, 1→I dentro de palavras). Erros restantes típicos da fonte do cupom: **U↔V** ("UINHO", "PRIUADAS").
+² O valor a pagar não foi associado ao rótulo nessa execução (desalinhamento de linha); a soma dos itens bateu.
+
+**Cupom 1 (spike 1, pior caso) com o parser novo:** resultados iguais aos do spike 1 — PaddleOCR português médio 2×: 22/23; leve 2×: 21/23; RapidOCR: 16–17/23. **Sem a ampliação 2×, o médio cai para 19/23 e o leve para 19–20/23.**
+
+**Descobertas:**
+- **Nota em bom estado não precisa de modelo pesado nem de ampliação:** até o motor rápido (~5 s) acertou tudo. A ampliação e o modelo médio só fazem diferença no papel degradado.
+- **Conferências fecharam e validam a leitura sozinhas:** soma dos itens − descontos = valor a pagar; quantidade de itens impressa = itens lidos; "Você economizou" = soma dos descontos; cada desconto confere com bruto − líquido; EAN e CNPJ com dígito verificador válido.
+- **QR Code ilegível nesta foto:** com ~110 px, cada módulo do QR ficou com ~2 px e borrado — nenhuma das 100+ combinações de pré-processamento leu. Causa: **resolução da imagem comprimida**, não o cupom.
+- **Chave de acesso pelo texto impresso funciona como alternativa ao QR:** os 44 dígitos impressos foram lidos e validados pelo **dígito verificador** (módulo 11) e cruzados com CNPJ, série e número impressos. Quando o OCR errou um dígito, o DV **recusou** a chave — nenhuma chave errada passaria.
+- **Forma de pagamento e final do cartão** aparecem no cupom ("Cartao Credito" e o número do cartão mascarado com os 4 últimos dígitos) → dá para **sugerir a fonte de pagamento** automaticamente e calcular a competência pela fatura.
+- **CNPJ → nome da loja:** a consulta pública (BrasilAPI) devolveu razão social completa e nome fantasia — o cabeçalho do cupom vem cortado.
+- **EAN → nome do produto (P6):** o Open Food Facts reconheceu **5 de 12** códigos testados (~40%) — ajuda, mas não resolve sozinho.
+- **O cupom traz o CPF do consumidor e parte do número do cartão** — confirma as decisões de LGPD (fotos fora do backup, retenção de 90 dias) e exige que o **resultado do OCR nunca guarde o texto bruto** (ver arquitetura, C21).
+
 #### Pipeline proposto
-1. **Captura (PWA):** câmera com guia de enquadramento e orientações ("sem sombra, cupom reto, luz uniforme"); cupons longos em várias fotos.
+1. **Captura (PWA):** câmera com guia de enquadramento e orientações ("sem sombra, cupom reto, luz uniforme"); cupons longos em várias fotos. **Foto tirada pela câmera do app, na resolução original** — imagens reenviadas por aplicativos de mensagem chegam comprimidas e perdem o QR Code (spike 2). **Leitura do QR Code ao vivo no PWA** durante o enquadramento (P10): a chave já chega com a foto e permite avisar "esta nota já foi importada" antes do upload.
+   - **Avaliação da qualidade da foto no celular, antes do envio (MVP — camada 1):** o app confere QR Code lido ao vivo (melhor sinal de resolução e foco), resolução mínima (F1), **sombra** sobre o papel, luz estourada ou escura demais e enquadramento. Abaixo do limite, mostra um aviso específico ("tem sombra sobre o cupom — tente outra posição") com as opções **tirar outra foto** ou **usar mesmo assim** — nunca bloqueia, porque um cupom desbotado não melhora com outra foto. É no momento da captura que refazer custa pouco: depois, o cupom pode já ter ido para o lixo. Detalhes em [arquitetura, 5.1](arquitetura.md).
+   - **Camada 2 (depois do MVP):** o app espera alguns segundos pelo resultado do OCR rápido ("lendo a nota…"); se as conferências não fecharem, oferece tirar outra foto ou processar mesmo assim no modelo pesado. Avaliar depois de medir quantas notas caem no caminho pesado (P7).
+   - **Funciona sem internet (MVP):** a foto é salva primeiro no próprio celular, numa **fila de envio**, e enviada quando houver conexão — no Android automaticamente, mesmo com o app fechado; no iPhone, ao abrir o app. A tela mostra "nota salva — será enviada quando houver conexão" e "N notas aguardando envio". A foto só sai do celular depois que o servidor confirma o recebimento. Detalhes em [arquitetura, 5.2](arquitetura.md).
 2. **Pré-processamento (servidor):** correção de inclinação, remoção de sombra, contraste.
-3. **QR Code:** chave de acesso → UF, CNPJ do emissor, mês/ano, número da nota; CNPJ → nome, endereço e cidade (consulta pública).
-4. **OCR:** PaddleOCR com modelo para português.
-5. **Interpretação:** agrupa o texto em linhas e extrai código (EAN), descrição, quantidade, unidade (Un/Kg), valor unitário e total; trata linhas de desconto (ex.: "Desconto Clube") associando-as ao item anterior.
+3. **Chave de acesso:** do QR Code (lido no PWA ou na foto) ou, como alternativa, dos **44 dígitos impressos**, aceitos só com **dígito verificador válido** e conferidos com CNPJ, série e número impressos. Chave → UF, CNPJ do emissor, mês/ano, número da nota; CNPJ → nome, endereço e cidade (consulta pública, ex.: BrasilAPI).
+4. **OCR em cascata:** primeiro o motor **rápido** (RapidOCR, ~5–10 s); se as conferências do passo 6 fecharem, termina. Se não fecharem, roda o **PaddleOCR português médio com ampliação 2×** (~100–200 s). Notas em bom estado saem em segundos; só as difíceis pagam o custo do modelo pesado (P7). Cada etapa tem **tempo máximo** (QR no servidor 3 s, OCR pesado 3 min — arquitetura, F18): estourou, a nota vai para revisão com o melhor resultado e as linhas duvidosas marcadas.
+5. **Interpretação:** agrupa o texto em linhas e extrai código (EAN), descrição, quantidade, unidade (Un/Kg), valor unitário e total; trata linhas de desconto (ex.: "Desconto Clube", "DESCONTO -18,24% R$ -6,00 26,90") associando-as ao item anterior; extrai valor a pagar, quantidade de itens, forma de pagamento e final do cartão. **O texto bruto é descartado** — só os campos estruturados são guardados, sem CPF.
 6. **Conferência e autocorreção:**
    - o **total do item nunca é alterado** (campo mais confiável);
    - quantidade × unitário = total — corrige o unitário ou a quantidade trocando dígitos tipicamente confundidos pelo OCR (9↔5, 3↔8 etc.);
    - quantidade deduzida quando não lida (total ÷ unitário);
-   - soma dos itens − descontos = total da nota; a diferença aponta itens faltantes ("falta 1 item de R$ 18,99").
+   - soma dos itens − descontos = total da nota; a diferença aponta itens faltantes ("falta 1 item de R$ 18,99");
+   - quantidade de itens impressa = itens lidos; "Você economizou" = soma dos descontos; bruto − desconto = líquido em cada item;
+   - EAN, CNPJ e chave de acesso validados pelos dígitos verificadores.
 7. **Processamento assíncrono:** o usuário fotografa e segue; recebe notificação quando a nota estiver pronta para revisão.
 8. **Revisão:** a tela de revisão é a mesma onde o usuário atribui itens ao outro membro; linhas duvidosas aparecem destacadas.
 
@@ -294,6 +327,9 @@ Fotografar **logo após a compra** (no caixa ou no carro), antes de o papel tér
 - Câmera, captura de foto e leitura de QR Code funcionam no navegador.
 - **Notificações push:** Android e iPhone (iOS 16.4+), sendo que no iPhone o PWA precisa estar **instalado na tela inicial**.
 - Fallback: notificações dentro do app e por e-mail.
+- **Sem internet:** o app abre e fotografa sem conexão (telas guardadas pelo service worker); as fotos esperam numa fila no celular (9.1, passo 1).
+- **Lançamento manual sem internet (MVP):** ex.: restaurante sem nota, sem sinal. O lançamento vai para a mesma fila de envio ("salvo — será enviado quando houver conexão") e aparece na lista como "aguardando envio". O formulário usa os dados do lar guardados no celular (membros, fontes, categorias, divisão). No envio, o servidor aplica as regras de sempre — competência pela **data da compra**, fluxo de confirmação; se o mês já tiver fechado, vira **lançamento atrasado** (6). Se algo mudou nesse meio-tempo (ex.: cartão desativado), o lançamento vai para **"precisa da sua atenção"** para corrigir e reenviar. O outro membro só é avisado quando o lançamento chega ao servidor.
+- **O que funciona sem internet:** só **criar** (fotografar, lançar manualmente) e **consultar** a última versão salva ("atualizado às 14:32"). Confirmar, contestar, negociar, editar, acertar e fechar o mês **exigem conexão**, porque alteram registros que o outro membro também pode estar alterando — criar um registro novo não conflita com ninguém.
 
 ### 9.4 Lançamento por voz — pós-MVP
 **Ideia:** lançar uma despesa falando, ex.: *"paguei 87 e 50 de gasolina no cartão Caixa, divide meio a meio"*. A frase é interpretada e vira uma **tela de confirmação pré-preenchida** (valor, descrição, fonte de pagamento, divisão), nunca um lançamento direto.
@@ -332,13 +368,15 @@ Fotografar **logo após a compra** (no caixa ou no carro), antes de o papel tér
 ### Fase 0 — spike de viabilidade
 - ✅ Consulta na SEF/SC: inviável (captcha) — ver 9.1.
 - ✅ Foto + OCR: viável com 1 nota em pior caso — ver 9.1.
-- ⏳ Validar o OCR com mais amostras (notas recentes e de outros tipos de estabelecimento).
+- ✅ Segunda amostra (nota recente, com descontos): 100% dos valores e conferências — ver 9.1, spike 2.
+- ⏳ Validar o OCR com mais amostras (outros tipos de estabelecimento: farmácia, padaria, posto).
 
 ### MVP — resolver a dor principal
 - Lar, convite, autenticação
-- **Importação de notas por foto + OCR, com QR Code e conferência de totais (UC1)** — principal diferencial do produto
+- **Importação de notas por foto + OCR, com QR Code e conferência de totais (UC1)** — principal diferencial do produto; fotografar funciona **sem internet** (fila de envio no celular)
 - Fontes de pagamento (com fechamento/vencimento de cartão)
-- Lançamento manual com quem pagou, de quem é e valor cobrado
+- Lançamento manual com quem pagou, de quem é e valor cobrado — também **sem internet** (fila de envio, 9.3)
+- Consulta sem internet (somente leitura, última versão salva)
 - Fluxo de confirmação, contestação e negociação, com notificações
 - Saldo acumulado, acerto (com confirmação), perdão e cortesia
 - Fechamento do mês e lançamento atrasado
@@ -372,10 +410,13 @@ Fotografar **logo após a compra** (no caixa ou no carro), antes de o papel tér
 |---|---|---|
 | P1 | Formatos de exportação da fatura do cartão Caixa | Antes da Fase 2 |
 | P2 | ~~Spike de viabilidade da NFC-e na SEF/SC~~ — concluído: portal com captcha; decisão por foto + OCR (9.1) | ✅ Concluído |
-| P5 | Validar o OCR com mais amostras (notas recentes, farmácia, padaria etc.) | Fase 0 — antes do MVP |
-| P6 | Melhorar descrições dos itens: correção de trocas típicas (1→i, 0→o) e/ou busca do nome pelo código EAN em base pública (ex.: Open Food Facts — cobertura a verificar) | MVP |
-| P7 | Tempo de processamento do OCR (~100 s em CPU local): medir no servidor Linux, avaliar aceleração, modelo leve e redução da ampliação da imagem | Antes da escolha de infraestrutura |
+| P5 | Validar o OCR com mais amostras — **2 de ~5 feitas** (supermercado degradado e supermercado recente com descontos); faltam farmácia, padaria, posto e uma foto em resolução original (para o QR Code) | Fase 0 — antes do MVP |
+| P6 | Melhorar descrições dos itens: correção de trocas típicas (0→O, 1→I, U↔V) e busca do nome pelo EAN. Open Food Facts cobriu **~40%** dos EANs testados (spike 2) → complementar com um **catálogo próprio por EAN**, alimentado pelas descrições revisadas pelos usuários (dado de produto, não pessoal) | MVP |
+| P7 | Tempo de processamento do OCR (~100 s em CPU local): medir no servidor Linux. **Spike 2:** nota em bom estado sai certa em ~5 s com o motor rápido e sem ampliação → adotar **OCR em cascata** (9.1, passo 4) e medir quantas notas caem no modelo pesado. **Custo estimado** (arquitetura, 7.3): ~10–15 s por nota legível na VPS, ~1 h de CPU/mês para 300 notas; o risco é o caminho pesado com ampliação 2× (218 s local) estourar o tempo máximo do job — medir os dois caminhos na VPS antes de fixar F16/F18 | Antes da escolha de infraestrutura |
 | P8 | **Melhoria importante:** converter o modelo português do PaddleOCR para ONNX (paddle2onnx) e rodá-lo no RapidOCR/ONNX Runtime, buscando a precisão do modelo português (22/23) com tempo próximo do modelo rápido (~8 s). Comparativo de referência no item 9.1 | Após o MVP estar rodando |
+| P11 | Calibrar os limites da **avaliação de qualidade da foto** (9.1, passo 1) com as amostras da P5 e, depois, com os dados reais (`nota.qualidade_captura`). Teste inicial com 2 fotos: a medida de nitidez sozinha engana (a foto com sombra pontuou mais); a de sombra separou bem as duas | Antes do MVP (calibração inicial); revisar com uso real |
+| P12 | Validar a **fila de envio sem internet** em aparelhos reais: envio automático no Android (Background Sync), envio ao abrir no iPhone, limpeza de dados do Safari com o PWA instalado e não instalado, queda no meio do envio; lançamento manual offline com fonte desativada e mês fechado durante a espera | Antes do MVP |
+| P10 | Leitura do QR Code **ao vivo no PWA** (BarcodeDetector no Chrome/Android; biblioteca zxing em WebAssembly no iPhone): validar em aparelhos reais e com cupons longos | Antes do MVP |
 | P9 | Spike de lançamento por voz (9.4): 5–10 áudios reais, faster-whisper `small` × `medium` no servidor — tempo, precisão da transcrição e da extração (valor, fonte, divisão) | Após o MVP estar rodando |
 | P3 | Comportamento de compras parceladas | Quando o recurso entrar no escopo |
 | P4 | Definir o "algo importante" bloqueado por pendências além dos relatórios, se surgir ideia melhor | Aberto |
@@ -383,7 +424,7 @@ Fotografar **logo após a compra** (no caixa ou no carro), antes de o papel tér
 ---
 
 ## 13. Próximos passos
-1. Concluir a Fase 0: validar o OCR com mais fotos (P5).
+1. Concluir a Fase 0: validar o OCR com mais fotos (P5) — 2 amostras feitas.
 2. Modelo de dados — em andamento: [modelo-de-dados.md](modelo-de-dados.md).
 3. Arquitetura e escolha de stack.
 4. Planejamento do MVP (backlog).

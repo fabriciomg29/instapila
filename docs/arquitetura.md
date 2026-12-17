@@ -1,6 +1,6 @@
 # InstaPila — Arquitetura
 
-> Versão 0.11 · 15/12/2026 · Status: stack definida (Next.js + TypeScript, Drizzle, login com Google); serviço de OCR desacoplado do Next (upload direto com token); serviço de voz previsto como serviço separado (pós-MVP); estilo arquitetural registrado (1.1); observabilidade com OpenTelemetry + Grafana Cloud gratuito, histórico local, Sentry gratuito e alertas pelo Telegram (11); fila no PostgreSQL; VPS na Europa; backup no Backblaze B2 com restic, sem fotos (7.4); limites e validação de upload (4.9); decisões na seção 12
+> Versão 0.16 · 17/12/2026 · Status: stack definida (Next.js + TypeScript, Drizzle, login com Google); serviço de OCR desacoplado do Next (upload direto com token); serviço de voz previsto como serviço separado (pós-MVP); estilo arquitetural registrado (1.1); observabilidade com OpenTelemetry + Grafana Cloud gratuito, histórico local, Sentry gratuito e alertas pelo Telegram (11); fila no PostgreSQL; VPS na Europa; backup no Backblaze B2 com restic, sem fotos (7.4); limites e validação de upload (4.9); resultados do spike 2 de OCR refletidos (F1, 6.3, C21); custo de processamento e tempos máximos da cascata (F16, F18, 7.3); avaliação de qualidade da foto no PWA (5.1); fila de envio sem internet no PWA — fotos e lançamentos manuais (5.2, C22); decisões na seção 12
 > Complementa a [proposta do sistema](proposta.md), em especial a seção 9.1 (importação de notas por foto + OCR).
 
 ---
@@ -153,7 +153,7 @@ sequenceDiagram
 | # | Componente | Responsabilidade | Tecnologia |
 |---|---|---|---|
 | 1 | **Proxy reverso** | HTTPS automático (Let's Encrypt); roteia por caminho no **mesmo domínio**: `/ocr/*` → ocr-api, todo o resto → Next.js (sem CORS); limite de tamanho de upload | Caddy |
-| 2 | **App Next.js (front + API)** | Front: interface PWA, câmera, push, instalável na tela inicial. API (Route Handlers): toda a regra de negócio — autenticação, lares, despesas, fluxo de confirmação, saldo, fechamento; cria a nota e **assina o token de upload**. **Não recebe fotos nem faz OCR** | Next.js (App Router) + TypeScript, modo `standalone`; Drizzle ORM; Auth com Google; Serwist (service worker/PWA) |
+| 2 | **App Next.js (front + API)** | Front: interface PWA, câmera, push, instalável na tela inicial, **fila de envio sem internet** para fotos e lançamentos manuais (IndexedDB, 5.2). API (Route Handlers): toda a regra de negócio — autenticação, lares, despesas, fluxo de confirmação, saldo, fechamento; cria a nota e **assina o token de upload**. **Não recebe fotos nem faz OCR** | Next.js (App Router) + TypeScript, modo `standalone`; Drizzle ORM; Auth com Google; Serwist (service worker/PWA) |
 | 3 | **Processo `jobs`** | Tarefas contínuas e agendadas: escutar "job concluído", atualizar a nota e enviar push; gerar contas fixas do mês; lembretes de negociação; recuperar jobs de OCR travados | Node + TypeScript, **mesmo repositório e mesmos services** do Next |
 | 4 | **PostgreSQL** | Dados do sistema **e** fila de jobs de OCR. Schema e migrações gerenciados pelo Drizzle | PostgreSQL |
 | 5 | **ocr-api** | Recebe a foto **diretamente do PWA**; valida o token de upload (só a assinatura, sem consultar sessão), tipo e tamanho do arquivo; salva a foto; cria o job na fila; responde `202`. **Não contém regra de negócio** | Python + FastAPI; acessa o banco com SQL puro, escrevendo **apenas na tabela da fila** |
@@ -282,7 +282,7 @@ A ordem é o que impede que um arquivo enorme ou sem autorização chegue ao dis
 
 | # | Ponto | Limite inicial | Motivo |
 |---|---|---|---|
-| F1 | **PWA — antes de enviar** | Redimensiona para **lado maior ≤ 4.000 px**, JPEG qualidade **0,85**, sem EXIF; resultado típico de **1–3 MB** | Usuário normal nunca chega perto do limite; economiza dados móveis. 4.000 px mantém o texto de cupons longos legível (calibrar na P7) |
+| F1 | **PWA — antes de enviar** | Redimensiona para **lado maior ≤ 4.000 px**, JPEG qualidade **0,85**, sem EXIF; resultado típico de **1–3 MB**. **Não reduzir abaixo de ~3.000 px** no lado maior | Usuário normal nunca chega perto do limite; economiza dados móveis. 4.000 px mantém o texto de cupons longos legível. No spike 2 uma imagem de 1.600 px (comprimida por app de mensagem) manteve o texto, mas **perdeu o QR Code** (proposta, 9.1) |
 | F2 | **Caddy — `/ocr/*`** | `request_body max_size` **15 MB** | Corta cedo, antes do Python. Folga de ~5× sobre o tamanho típico |
 | F3 | **Caddy — `/api/*` (Next)** | `request_body max_size` **1 MB** | A API do Next só recebe JSON |
 | F4 | **Caddy — tempos (servidor)** | Cabeçalhos: **10 s**; corpo: **60 s**; resposta: **60 s**; conexão ociosa: **120 s** | Evita conexões presas por envio lento (slowloris). 60 s cobre 3 MB em rede móvel ruim |
@@ -297,7 +297,8 @@ A ordem é o que impede que um arquivo enorme ou sem autorização chegue ao dis
 | F13 | **Por IP (ocr-api)** | **30 uploads/min**; **10 tokens inválidos/min** → IP bloqueado por **15 min** | Rate limit no próprio ocr-api (o Caddy padrão não tem; evita plugin) |
 | F14 | **Por usuário (Next, ao criar a nota)** | **30 notas/hora** e **100 notas/dia** | Cada nota gera um único token; limitar notas limita uploads de contas válidas |
 | F15 | **Por lar (Next)** | **20 jobs pendentes** na fila; **300 notas/mês** | Um lar não monopoliza a fila; teto de segurança até existir o limite do plano freemium |
-| F16 | **Worker — tempo por job** | **5 min**; estourou → falha e retentativa (6.2) | OCR leva ~30–100 s; 5 min indica travamento. Recuperação de travados (> 10 min) continua como rede de segurança |
+| F16 | **Worker — tempo por job** | **5 min**; estourou → falha e retentativa (6.2). **Provisório:** fixar só depois de medir na VPS os dois caminhos da cascata (proposta, P7) | Caminho rápido leva ~10–15 s; o pesado com ampliação 2× levou 218 s em CPU local e pode passar de 5 min na VPS. Recuperação de travados (> 10 min) continua como rede de segurança |
+| F18 | **Worker — tempo por etapa da cascata** | QR Code no servidor: **3 s**; OCR pesado: **3 min**. Estourou o OCR pesado → a nota vai para revisão com o melhor resultado obtido e as linhas duvidosas marcadas (`revisar`), **sem retentativa** | No spike 2 foram tentadas 100+ combinações para ler o QR — em produção seria CPU desperdiçada. Repetir um OCR que estourou o tempo só repete o custo; retentativa fica para falhas reais (erro, queda do worker) |
 | F17 | **Token de upload** | **5 min**, uso único (já definido em 4.7) | — |
 
 #### 4.9.3 Áudio (pós-MVP, voz-api)
@@ -334,7 +335,7 @@ As demais regras (ordem de validação, token no cabeçalho, recusa por disco, `
 
 ## 5. Fluxo de importação de uma nota
 
-1. **Autorização** — o PWA pede ao Next para enviar uma nota (`POST /api/notas`). O Next valida sessão e lar, cria a nota com status **"aguardando foto"** e devolve o **token de upload** (ver 4.7).
+1. **Autorização** — com a foto já salva na fila do celular (5.2), o PWA pede ao Next para enviar uma nota (`POST /api/notas`, com o `id_cliente` da foto). O Next valida sessão e lar, cria a nota com status **"aguardando foto"** e devolve o **token de upload** (ver 4.7).
 2. **Upload direto** — o PWA envia a foto para o serviço de OCR (`PUT /ocr/upload`, token no cabeçalho `Authorization`, foto no corpo). O ocr-api, na ordem definida em 4.9:
    - confere assinatura e validade do token, tipo e tamanho do arquivo;
    - salva a imagem no volume de fotos;
@@ -344,6 +345,83 @@ As demais regras (ordem de validação, token no cabeçalho, recusa por disco, `
 4. **Processamento** — pré-processamento → QR Code → OCR → interpretação → autocorreção/conferência (ver proposta, 9.1) → grava o JSON do resultado.
 5. **Aviso** — o worker sinaliza a conclusão (`NOTIFY`); o processo `jobs` recebe o sinal, passa a nota para **"pronta para revisão"** e envia **web push**: *"Nota do Rede Top pronta para revisar"*. O PWA também pode consultar o status da nota (fallback).
 6. **Revisão** — o usuário revisa, atribui itens ao outro membro e segue o fluxo de confirmação.
+
+### 5.1 Avaliação de qualidade da foto
+Objetivo: pedir outra foto **enquanto o usuário ainda está com o cupom na mão**, em vez de descobrir minutos depois que a leitura falhou (proposta, 9.1, passo 1).
+
+**Camada 1 — no PWA, antes do envio (MVP):**
+
+| Verificação | Como | Observação |
+|---|---|---|
+| QR Code legível | Leitura ao vivo na câmera (P10) | Melhor sinal único: se o QR foi lido, resolução e foco bastam |
+| Resolução | Lado maior ≥ ~3.000 px (F1) | Fotos reenviadas por app de mensagem perdem o QR (spike 2) |
+| Sombra | Variação de brilho do fundo do papel, em blocos, numa prévia reduzida | Separou bem as amostras do spike (85 × 23) |
+| Exposição | % de pixels estourados ou escuros demais | — |
+| Enquadramento | Área ocupada pelo cupom na foto | Cupom pequeno demais no quadro = letras pequenas |
+| Nitidez | Variância do Laplaciano | **Não usar sozinha:** nas amostras, as bordas da sombra elevaram a nota da foto pior |
+
+- Roda no navegador, sobre uma prévia reduzida (~1.000 px), em canvas — sem enviar nada ao servidor.
+- Abaixo do limite: aviso específico + **"tirar outra foto"** ou **"usar mesmo assim"**. Nunca bloqueia.
+- **Limites em configuração** (não fixos no código), calibrados com as amostras da P5 e com os dados reais (proposta, P11).
+- As medidas e a escolha do usuário são gravadas em `nota.qualidade_captura` (modelo de dados, 6) — só números, sem imagem — para calibrar os limites comparando com o resultado do OCR.
+- O servidor **não confia** nessa avaliação: a validação de upload (4.9) e as conferências do OCR continuam valendo.
+
+**Camada 2 — resultado rápido antes de liberar o usuário (depois do MVP):** o PWA aguarda o resultado do OCR rápido (~10–15 s, 7.3) consultando o status da nota; se as conferências não fecharem, oferece tirar outra foto ou processar mesmo assim no modelo pesado. Pré-requisitos: medir quantas notas caem no caminho pesado (P7) e garantir que o OCR rápido não espere atrás de jobs pesados na fila (ex.: worker dedicado ao caminho rápido). Se a espera passar de um limite, o fluxo volta a ser assíncrono como hoje.
+
+### 5.2 Envio sem conexão (fila no PWA)
+No supermercado, no carro ou no restaurante o sinal costuma ser fraco ou inexistente. **Criar** um registro (foto de nota ou lançamento manual) **nunca** pode depender da conexão. A fila é uma só, para os dois tipos, enviada na ordem de criação.
+
+| Ação | Sem internet |
+|---|---|
+| Fotografar nota | ✅ entra na fila |
+| Lançamento manual | ✅ entra na fila |
+| Consultar lançamentos e saldo | 👁️ somente leitura, última versão salva, com "atualizado às …" |
+| Confirmar, contestar, negociar, editar, acertar, fechar o mês | ❌ exige conexão — altera registros que o outro membro também pode alterar (trava otimista, `versao`) |
+
+**Fotos de nota:**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Usuário
+    participant P as PWA (IndexedDB)
+    participant N as Next.js
+    participant O as ocr-api
+
+    U->>P: tira a foto (QR ao vivo, avaliação 5.1)
+    P->>P: salva foto + id_cliente + chave + qualidade na fila
+    P-->>U: "nota salva — será enviada quando houver conexão"
+    Note over P: sem internet: espera
+    P->>N: POST /api/notas (id_cliente)
+    N-->>P: nota + token (mesma nota se o id_cliente já existir)
+    P->>O: PUT /ocr/upload (token)
+    O-->>P: 202 Accepted
+    P->>P: apaga a foto da fila
+```
+
+1. **Foto salva no celular primeiro, sempre** — mesmo com internet: foto, `id_cliente`, chave do QR (se lida), medidas de qualidade e instante da captura vão para o **IndexedDB**. O envio é um passo separado.
+2. **Token pedido só na hora de enviar** — ele vale 5 min (4.7); não há token guardado na fila.
+3. **Idempotência:** cada foto ganha um **`id_cliente`** (UUID gerado no celular), enviado no `POST /api/notas`. Repetir a chamada devolve **a mesma nota** e um token novo, sem duplicar (`unique (criado_por, id_cliente)`, modelo de dados, 6). Resolve a queda entre criar a nota e enviar a foto.
+4. **Quando envia:** no Android, **Background Sync** do service worker (envia mesmo com o app fechado, quando a conexão volta); no iPhone (sem Background Sync), ao abrir o app ou voltar a ele. Também tenta ao detectar o evento `online`.
+5. **Apagar só após confirmação:** a foto sai da fila com `202`, ou com recusa definitiva (`409` já enviada, `415`, `422`) — nesse caso avisa o usuário. Recusas temporárias (`429`, `503`, rede) mantêm a foto e tentam de novo com intervalo crescente. `401` pede token novo (4.9.4).
+6. **Duplicidade:** a chave lida pelo QR ao vivo é conferida no envio; `unique (lar_id, chave_acesso)` continua sendo a garantia final.
+7. **Sessão expirada** enquanto offline: a fila aguarda, o app pede login e envia depois.
+8. **Telas offline:** o service worker (Serwist) guarda o app shell, a câmera e a tela da fila, para abrir sem conexão.
+
+**Limites e avisos:**
+- Até **20 notas** na fila (1–3 MB cada, F1); perto do limite, avisa. Ao esvaziar a fila de uma vez, os envios respeitam as cotas por usuário (F14) — 20 notas cabem em 30/hora.
+- Nota parada na fila há mais de **3 dias**: aviso no app ("você tem notas não enviadas").
+- **Sair da conta** apaga a fila, com aviso antes ("2 notas não enviadas serão perdidas").
+- O `jobs` continua descartando notas em "aguardando foto" sem upload em 1 h (C15): como a nota só é criada no envio, isso não afeta a fila; se descartada, o `id_cliente` recria a nota.
+
+**Lançamentos manuais:**
+1. **Formulário com dados do lar guardados no celular:** membros, fontes de pagamento, categorias, regra de divisão e contas fixas, atualizados a cada abertura do app com internet e apagados ao sair da conta.
+2. **Na fila:** os dados do formulário, `id_cliente`, data da compra e instante de criação no aparelho. Envio por `POST /api/despesas` com o `id_cliente`; repetir devolve a **mesma despesa** (`unique (autor_id, id_cliente)`, modelo de dados, 5).
+3. **O servidor decide tudo:** o PWA só valida o formulário (campos obrigatórios, valores). No envio, os services aplicam as regras de sempre — competência calculada pela **data da compra**, autor = pagador, fluxo de confirmação. Nenhuma regra de negócio é duplicada no celular.
+4. **Mês fechado durante a espera:** a despesa vira **lançamento atrasado** (proposta, 6) — regra já existente.
+5. **Recusa por dado desatualizado** (fonte desativada, membro que saiu, categoria removida): `422` com o motivo; o lançamento fica na lista **"precisa da sua atenção"** para corrigir e reenviar. Nunca é descartado em silêncio.
+6. **Notificação ao outro membro** só quando a despesa chega ao servidor.
+7. **Limite:** lançamentos manuais ocupam poucos KB; mesmo assim, aviso de item parado na fila há mais de 3 dias.
 
 ---
 
@@ -389,10 +467,18 @@ As demais regras (ordem de validação, token no cabeçalho, recusa por disco, `
       "valor_unit": 7.49, "valor_total": 14.98, "status": "corrigido" }
   ],
   "descontos": [ { "apos_item": 14, "valor": -4.00 } ],
+  "pagamento": { "tipo": "credito", "final_cartao": "1234" },
+  "origem_chave": "qr_foto",
+  "motor": "paddleocr_pt_medio_2x",
   "conferencia": { "soma_itens": 295.03, "subtotal_impresso": 314.02, "diferenca": 18.99,
+                   "valor_a_pagar": null, "qtde_itens_impressa": 23, "qtde_itens_lidos": 22,
                    "aviso": "Falta 1 item de R$ 18,99" }
 }
 ```
+
+- `origem_chave`: `qr_pwa` (lido ao vivo no app), `qr_foto` ou `texto` (44 dígitos impressos, aceitos só com dígito verificador válido).
+- `motor`: qual etapa da cascata produziu o resultado (proposta, 9.1, passo 4) — alimenta a métrica de quantas notas precisam do modelo pesado.
+- **Nunca** contém o texto bruto do OCR: o cupom traz CPF do consumidor e parte do número do cartão (C21). Do cartão, só os **4 últimos dígitos**.
 
 `status` de cada item: `ok` (conferência fechou), `corrigido` (autocorreção aplicada) ou `revisar` (destacar para o usuário).
 
@@ -416,7 +502,9 @@ As demais regras (ordem de validação, token no cabeçalho, recusa por disco, `
 | **Total** | **~3,2–5,4 GB de 8 GB** |
 
 ### 7.3 Capacidade
-- Com **1 worker** e 30–100 s por nota: **~36 a 120 notas/hora**.
+- **Caminho rápido da cascata** (nota legível, spike 2): ~10–15 s por nota na VPS (estimativa: ~5 s medidos em CPU local × 1–2) → **~250–400 notas/hora** com 1 worker.
+- **Caminho pesado** (papel degradado): ~70–100 s sem ampliação, ~200–300 s com ampliação 2× → **~12–50 notas/hora**.
+- **CPU por mês para 300 notas:** ~1 h se todas forem legíveis; ~4 h com 10% no caminho pesado; ~9 h com 30%. O custo marginal por nota é praticamente zero — o custo é o da VPS, fixo. O que limita é o **tempo de cada nota pesada** (SLO de 3 min, 11.5; F16/F18), não a capacidade.
 - Meta de 10 lares × ~30 notas/mês ≈ **300 notas/mês** — folga muito grande.
 - Para escalar: subir mais workers (na mesma VPS ou em outra) apontando para a mesma fila.
 
@@ -471,6 +559,8 @@ As demais regras (ordem de validação, token no cabeçalho, recusa por disco, `
 | C16 | **Contrato entre app e serviço de OCR** | Mudança no formato do JSON de resultado ou nas claims do token quebra a integração entre duas linguagens | Contrato versionado (campo `versao` no JSON e no token); testes de contrato nos dois lados |
 | C18 | **Dados pessoais na telemetria (LGPD)** | Logs, traces e erros vão para serviços externos (Grafana Cloud, Sentry); vazamento de valores, itens, e-mails ou tokens | Regra: só IDs internos e números técnicos na telemetria; filtro de campos sensíveis no Alloy; teste automatizado que falha se um log contiver campos proibidos |
 | C19 | **Limites e retenção do plano gratuito** | Retenção curta e limites de volume/consulta; mudança nas condições do plano | Histórico próprio no banco `observabilidade` (11.6); OpenTelemetry permite trocar de destino só com configuração (ex.: Grafana self-hosted) |
+| C21 | **Dados pessoais impressos no cupom** | O cupom traz **CPF do consumidor** e parte do número do cartão; o texto bruto do OCR os contém | O worker descarta o texto bruto e grava só campos estruturados (6.3); CPF nunca é extraído; do cartão, só os 4 últimos dígitos; teste automatizado que falha se o JSON de resultado ou os logs contiverem um CPF |
+| C22 | **Dados guardados no celular (fila offline e cópia para consulta)** | O Safari pode apagar dados de sites sem uso por ~7 dias; a foto (com CPF) e dados financeiros do lar ficam no aparelho; fila pode encher; lançamento offline pode ficar desatualizado | PWA instalado na tela inicial (onboarding, C10) não sofre essa limpeza; aviso de nota parada há mais de 3 dias; foto apagada logo após o `202`; fila e cópia local apagadas ao sair da conta; limite de 20 notas; recusa por dado desatualizado vai para "precisa da sua atenção" (5.2). Validar em aparelhos reais (proposta, P12) |
 | C20 | **Monitorar a VPS de dentro dela** | Se a VPS cair, nada do que roda nela consegue avisar | Verificação de disponibilidade e aviso de backup **externos** (ex.: Healthchecks.io, UptimeRobot — planos gratuitos) |
 | C17 | **Volume de arquivos compartilhado prende os serviços à mesma máquina** | Mover o OCR (ou a voz) para outra VPS exige que ele acesse as fotos/áudios; um volume Docker local não é visível de outra máquina | Acesso a arquivos por uma interface de armazenamento desde o MVP (implementação inicial em disco); migrar para object storage compatível com S3 quando algum serviço mudar de máquina (A10) |
 
@@ -529,6 +619,7 @@ Resultado: uma nota vira uma linha do tempo única (upload, espera na fila, OCR,
 ### 11.4 O que medir
 - **API (sinais de ouro):** volume, taxa de erro e latência p95 por rota.
 - **Fila (por tipo de job: OCR, voz):** tamanho, **idade do job mais antigo**, tempo de processamento (p50/p95), retentativas, falhas, jobs travados recuperados.
+- **Qualidade da captura:** % de fotos com aviso de qualidade, % de "usar mesmo assim", e quantas dessas caíram no caminho pesado ou tiveram conferência sem fechar (valida os limites da 5.1).
 - **Qualidade do OCR:** % de itens `ok` / `corrigido` / `revisar`; % de notas com total conferido; taxa de leitura do QR Code; **edições feitas pelo usuário na revisão** (a melhor medida real de qualidade — vale também para a voz).
 - **Push:** envios com falha, inscrições expiradas.
 - **Infraestrutura:** CPU e memória por contêiner (C1), disco, sucesso do backup.

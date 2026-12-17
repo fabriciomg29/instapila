@@ -1,10 +1,28 @@
 # Onde paramos
 
-> Atualizado em 15/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
+> Atualizado em 17/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
 
 ---
 
-## Última sessão (14–15/12/2026)
+## Última sessão (17/12/2026) — custo de processamento do OCR
+
+- Estimado o custo se todas as fotos tivessem a qualidade da nota 2: ~10–15 s por nota na VPS (só o OCR rápido), ~1 h de CPU/mês para 300 notas; custo marginal praticamente zero (a VPS é custo fixo). Risco: o caminho pesado com ampliação 2× (218 s local) pode estourar o tempo máximo do job.
+- **Registrado:** arquitetura v0.13 (F16 provisório, novo F18 com tempos máximos por etapa da cascata — QR 3 s, OCR pesado 3 min, sem retentativa —, 7.3 capacidade); proposta v1.8 (passo 4 do pipeline, P7).
+- **Avaliação de qualidade da foto (ideia do usuário, aprovada):** camada 1 no PWA antes do envio, no **MVP** (QR ao vivo, resolução, sombra, exposição, enquadramento; aviso com "tirar outra foto" ou "usar mesmo assim", nunca bloqueia); camada 2 (esperar o OCR rápido e oferecer nova foto) **depois do MVP**. Teste nas 2 fotos: nitidez sozinha engana (a pior pontuou mais); **sombra** separou bem (85 × 23). Registrado em proposta v1.9 (9.1 passo 1, nova **P11** de calibração), arquitetura v0.14 (5.1, métrica em 11.4) e modelo de dados v0.4 (`nota.qualidade_captura`).
+- **Fila de envio sem internet no PWA (aprovada, MVP):** a foto é salva primeiro no celular (IndexedDB) e enviada quando houver conexão (Background Sync no Android; ao abrir o app no iPhone); token pedido só no envio; `id_cliente` gerado no celular garante que repetir o envio não duplica a nota; foto apagada só após o `202`; limite de 20 notas; aviso de nota parada há 3 dias. Registrado em proposta v1.10 (9.1 passo 1, 9.3, MVP, nova **P12**), arquitetura v0.15 (5.2 com diagrama, C22) e modelo de dados v0.5 (`nota.id_cliente`, `nota.capturada_em`).
+- **Lançamento manual sem internet (aprovado, MVP):** mesma fila; formulário com dados do lar guardados no celular; servidor aplica as regras no envio (competência pela data da compra; mês fechado → lançamento atrasado; dado desatualizado → "precisa da sua atenção"). Sem internet só se **cria** e **consulta** (somente leitura); confirmar, contestar, editar, acertar e fechar exigem conexão. Registrado em proposta v1.11 (9.3, UC2, MVP, P12), arquitetura v0.16 (5.2, C22) e modelo de dados v0.6 (`despesa.id_cliente`, `criada_no_aparelho_em`).
+
+## Sessão anterior (16/12/2026) — spike 2 de OCR
+
+- Segunda foto de cupom (outro supermercado de Ibirama/SC, 6 itens com descontos, imagem comprimida 1204×1600) processada com todos os motores e um **parser revisado**; a foto do spike 1 foi reprocessada para comparação.
+- **Resultado:** na nota em bom estado, **todos os motores acertaram 100%** dos valores, descontos e conferências — até o rápido (~5 s, sem ampliação). Na nota degradada do spike 1, os números se repetiram (PaddleOCR médio 2×: 22/23).
+- **QR Code não foi lido** (imagem comprimida demais); a **chave pelo texto impresso + dígito verificador** funcionou como alternativa.
+- **Registrado na proposta (v1.7, 9.1 "Spike 2"):** OCR em cascata (rápido primeiro, pesado só se as conferências não fecharem), chave pelo texto com DV, leitura do QR ao vivo no PWA (nova **P10**), forma de pagamento → sugestão da fonte, CNPJ → nome da loja (BrasilAPI), Open Food Facts cobre ~40% dos EANs → catálogo próprio (P6). P5: 2 de ~5 amostras.
+- **Arquitetura (v0.12):** F1 não reduzir abaixo de ~3.000 px; JSON de resultado com `pagamento`, `origem_chave`, `motor`; novo **C21** (cupom traz CPF e parte do cartão → resultado do OCR nunca guarda texto bruto).
+- **Modelo de dados (v0.3):** `nota.origem_chave`; `resultado` só com campos estruturados.
+- Scripts e cache do spike ficam na pasta temporária da sessão (não versionados — a foto tem CPF).
+
+## Sessões anteriores (14–15/12/2026)
 
 - **Proposta (v1.6):** lançamento por voz registrado como pós-MVP (9.4); diagramas de estados da confirmação (4.2) e do fechamento do mês (5.1) convertidos para Mermaid; respostas do modelo de dados refletidas (um lar por usuário, quem lança é quem pagou, renda privada, divisão total também exige confirmação).
 - **Arquitetura (v0.11):** estilo arquitetural (monólito modular + serviços satélites); serviço de voz separado (4.8); limites e validação de upload (4.9); observabilidade (11: OpenTelemetry + Grafana Cloud gratuito, histórico agregado local, Sentry gratuito, alertas pelo Telegram); fila no PostgreSQL; VPS na Europa; backup no Backblaze B2 com restic, sem fotos (7.4).
@@ -54,7 +72,7 @@
 ## Pendências gerais (em ordem sugerida)
 
 1. Página pública do produto (acima).
-2. **P5** — validar o OCR com mais fotos (notas recentes, farmácia, padaria).
+2. **P5** — mais fotos de OCR: farmácia, padaria, posto e **uma foto em resolução original** (tirada pela câmera, não reenviada pelo WhatsApp) para testar o QR Code. Incluir **fotos ruins de propósito** (sombra, tremida, longe, escura) para calibrar os limites de qualidade (P11).
 3. Planejamento do MVP (backlog).
 4. Pastas vazias `api/` e `frontend/` do commit inicial: o usuário ainda não decidiu se remove (a arquitetura prevê um único app Next.js + serviço de OCR em Python).
 5. Nada foi versionado no git ainda (`docs/` e `CLAUDE.md` estão fora de commit).

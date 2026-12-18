@@ -15,8 +15,8 @@ Ao abrir uma sessão, use esse arquivo para saber o que foi feito por último e 
 Os documentos abaixo são carregados em toda sessão. Antes de propor ou decidir algo, confira o que já está registrado neles.
 
 - Proposta do sistema (produto, regras de negócio, fases, pendências): @docs/proposta.md
-- Arquitetura (serviços, fila, upload, observabilidade, backup, decisões A1–A13): @docs/arquitetura.md
-- Modelo de dados (tabelas, estados, saldo, auditoria, questões Q1–Q8): @docs/modelo-de-dados.md
+- Arquitetura (serviços, fila, upload, observabilidade, backup, decisões A1–A15): @docs/arquitetura.md
+- Modelo de dados (tabelas, estados, saldo, auditoria, questões Q1–Q11): @docs/modelo-de-dados.md
 
 ## Como trabalhar neste projeto
 

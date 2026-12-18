@@ -1,6 +1,6 @@
 # InstaPila — Modelo de Dados
 
-> Versão 0.6 · 17/12/2026 · Status: questões Q1–Q8 respondidas (seção 12); ajustes do spike 2 de OCR; avaliação de qualidade da foto (`nota.qualidade_captura`); envio sem internet (`nota.id_cliente`, `capturada_em`, `despesa.id_cliente`, `criada_no_aparelho_em`); pronto para revisão final
+> Versão 0.10 · 17/12/2026 · Status: questões Q1–Q11 respondidas (seção 12); Q1 revista — espaço pessoal + vários lares por usuário; fontes de pagamento e renda pertencem ao usuário, não ao lar (Q10); contas sem nota fiscal e taxa de serviço (`nota.tipo_documento`, `item.tipo = servico`); comprovante de maquininha e mesma compra fotografada duas vezes (`nota.mesma_compra_de`, Q11); ajustes do spike 2 de OCR; avaliação de qualidade da foto (`nota.qualidade_captura`); envio sem internet (`nota.id_cliente`, `capturada_em`, `despesa.id_cliente`, `criada_no_aparelho_em`); pronto para revisão final
 > Complementa a [proposta do sistema](proposta.md) (regras de negócio) e a [arquitetura](arquitetura.md) (fila, serviços, observabilidade).
 
 ---
@@ -24,7 +24,7 @@
 ### 1.1 Isolamento entre lares no próprio banco
 Além do filtro por lar nos services (arquitetura, 4.4), o banco **impede** referências cruzadas:
 
-- toda tabela de dados do lar tem `lar_id`;
+- toda tabela de dados do lar tem `lar_id`; **exceções:** `fonte_pagamento` e `renda`, que são **da pessoa** (`usuario_id`), não do lar (Q10);
 - as tabelas-pai têm `unique (lar_id, id)`;
 - as chaves estrangeiras são **compostas**: `foreign key (lar_id, despesa_id) references despesa (lar_id, id)`.
 
@@ -36,7 +36,7 @@ Assim, um bug no código não consegue ligar um item de um lar a uma despesa de 
 | No banco | No sistema (services) |
 |---|---|
 | Tipos, obrigatoriedade, chaves estrangeiras | Quem pode lançar o quê (ex.: autor = pagador, Q2) |
-| Isolamento entre lares (FKs compostas, 1.1) | Um lar por usuário (Q1) |
+| Isolamento entre lares (FKs compostas, 1.1) | Um espaço pessoal por usuário; limite de lares por usuário, se houver (Q1) |
 | Unicidades que garantem idempotência (job único por nota, conta prevista única por mês, chave de acesso única) | Pagador = dono da fonte |
 | Invariantes matemáticas dos valores (centavos ≥ 0, `valor_cobrado ≤ valor_parte`, colunas calculadas) | Fluxo de estados, rodadas de contestação, aprovações |
 | Imutabilidade de `evento` e de mês fechado (defesa extra) | Visibilidade de dados entre membros (ex.: renda, Q4) |
@@ -71,7 +71,7 @@ erDiagram
     USUARIO ||--o{ MEMBRO : participa
     LAR ||--o{ MEMBRO : tem
     LAR ||--o{ CONVITE : envia
-    MEMBRO ||--o{ FONTE_PAGAMENTO : "é dono"
+    USUARIO ||--o{ FONTE_PAGAMENTO : "é dono"
     LAR ||--o{ CATEGORIA : personaliza
     LAR ||--o{ DESPESA : registra
     FONTE_PAGAMENTO ||--o{ DESPESA : paga
@@ -92,7 +92,7 @@ erDiagram
     LAR ||--o{ CONTA_FIXA : configura
     CONTA_FIXA ||--o{ CONTA_PREVISTA : gera
     CONTA_PREVISTA |o--o| DESPESA : "paga por"
-    MEMBRO ||--o{ RENDA : recebe
+    USUARIO ||--o{ RENDA : recebe
     LAR ||--o{ EVENTO : audita
 ```
 
@@ -101,7 +101,7 @@ erDiagram
 ## 3. Identidade e lar
 
 ### `usuario`
-Pessoa com login. **Não pertence a um lar** — a ligação é por `membro`. **Um usuário participa de um único lar** (Q1) — regra do sistema; a estrutura N:N fica pronta caso isso mude.
+Pessoa com login. **Não pertence a um lar** — a ligação é por `membro`. **Um usuário participa de vários lares** (Q1): o seu **espaço pessoal**, criado automaticamente no cadastro, e quantos lares compartilhados quiser. A estrutura N:N já existia; a regra fica no sistema.
 
 | Coluna | Tipo | Regras |
 |---|---|---|
@@ -121,6 +121,7 @@ As tabelas de sessão e conta do OAuth (Google) são criadas pela biblioteca de 
 | `nome` | text | |
 | `fuso_horario` | text | padrão `America/Sao_Paulo` |
 | `modo_divisao` | enum | `livre` (padrão) · `total` (proposta, 3.6) |
+| `pessoal` | boolean | `true` = **espaço pessoal** de um usuário: um único membro, não aceita convites. Um por usuário (regra do sistema, Q1) |
 | `criado_em` | timestamptz | |
 
 ### `membro`
@@ -156,15 +157,20 @@ Todos os membros têm os **mesmos poderes** (proposta, 4.3) — não há coluna 
 | Coluna | Tipo | Regras |
 |---|---|---|
 | `id` | uuid | PK |
-| `lar_id` | uuid | FK |
-| `dono_id` | uuid | FK `membro` — **um único dono** (proposta, 3.2) |
+| `usuario_id` | uuid | FK `usuario` — **um único dono** (proposta, 3.2). **Sem `lar_id`:** a fonte é da pessoa (Q10) |
 | `tipo` | enum | `credito` · `debito` · `pix` · `dinheiro` · `boleto` |
 | `nome` | text | ex.: "Caixa Elo" |
 | `final_cartao` | char(4) | opcional |
 | `dia_fechamento`, `dia_vencimento` | smallint | **obrigatórios se `tipo = credito`**, 1–31 (check) |
 | `ativa` | boolean | desativar em vez de apagar |
 
-Cada membro recebe automaticamente uma fonte `dinheiro` e uma `pix` no onboarding — assim **toda despesa tem fonte** e, portanto, um pagador.
+Cada **usuário** recebe automaticamente uma fonte `dinheiro` e uma `pix` ao se cadastrar — assim **toda despesa tem fonte** e, portanto, um pagador.
+
+**Por que da pessoa e não do lar (Q10):** o cartão é de quem o tem, não do grupo. Como o usuário pode participar de mais de um lar (Q1), o mesmo cartão paga o mercado da casa e o jantar da viagem — com fechamento e vencimento únicos, e uma fatura só (seção 13). Ligar a fonte ao lar obrigaria a duplicá-la por grupo ou a migrar dados depois.
+
+- **Integridade:** `despesa.fonte_id` passa a ser FK simples (a fonte não tem `lar_id`, então não entra nas FKs compostas da 1.1). A regra **"o usuário do pagador é o dono da fonte"** já era do sistema (1.2) e continua nos services, com teste automatizado.
+- **Visibilidade:** a lista de fontes é visível **só para o dono**. Os outros membros veem apenas o nome e o tipo da fonte usada em cada despesa do grupo ("pago no cartão Caixa"), nunca o final do cartão nem as demais fontes.
+- **Desativar** uma fonte vale em todos os grupos; despesas antigas continuam apontando para ela.
 
 ### `categoria`
 | Coluna | Tipo | Regras |
@@ -259,12 +265,14 @@ Regra de cálculo (proposta, 3.7), no fuso do lar:
 | `desconto` | bigint | descontos ligados ao item (ex.: "Desconto Clube"), ≥ 0 |
 | `valor_real` | bigint | **calculada**: `valor_bruto − desconto` |
 | `categoria_id` | uuid | herda da despesa se nulo |
-| `tipo` | enum | `produto` · `ajuste` |
+| `tipo` | enum | `produto` · `servico` (taxa de serviço) · `ajuste` |
 | `ocr_indice` | smallint | linha correspondente no resultado do OCR (nulo se manual) |
 | `editado_na_revisao` | boolean | alimenta a métrica de qualidade do OCR (arquitetura, 11.4) |
 | `versao` | int | trava otimista |
 
 **Item `ajuste`:** quando a soma dos itens não bate com o total da nota (item que o OCR não leu), a diferença vira um item de ajuste explícito ("Item não identificado — R$ 18,99"), editável. Assim a invariante `valor_total = Σ valor_real` sempre vale.
+
+**Item `servico`:** a taxa de serviço é um item próprio, incluído em `valor_total`; removê-la na revisão ajusta o total. Para cada devedor, o service calcula na revisão `valor_parte = taxa × (Σ valor_parte dele nos produtos ÷ Σ valor_real dos produtos)`, arredondado para baixo — o centavo restante fica com quem pagou. Por ter `item_parte` própria, pode ser contestada sozinha. O rateio é regra do sistema (1.2).
 
 ### `item_parte`
 | Coluna | Tipo | Regras |
@@ -320,7 +328,9 @@ Representa o **processo de importação**; a despesa só nasce quando o usuário
 | `criado_por` | uuid | FK `membro` |
 | `status` | enum | ver diagrama abaixo |
 | `chave_acesso` | char(44) | do QR Code (lido ao vivo no PWA ou na foto) ou dos 44 dígitos impressos, **só com dígito verificador válido**; **`unique (lar_id, chave_acesso)`** — impede importar o mesmo cupom duas vezes. Lida no PWA, permite recusar a duplicata **antes do upload** |
-| `origem_chave` | enum | `qr_pwa` · `qr_foto` · `texto` |
+| `tipo_documento` | enum | `nota_fiscal` · `conta` (sem valor fiscal, ex.: restaurante) · `comprovante` (via do cliente da maquininha, sem itens); preenchido com o resultado do OCR |
+| `mesma_compra_de` | uuid | FK `nota`, opcional: preenchido quando o usuário responde "é a mesma compra" ao aviso; esta nota vai para `descartada` e completa a outra. Alimenta a métrica de quantas fotos repetidas chegam |
+| `origem_chave` | enum | `qr_pwa` · `qr_foto` · `texto`; nulo se não houver chave |
 | `id_cliente` | uuid | gerado no celular ao tirar a foto; **`unique (criado_por, id_cliente)`** — repetir o envio da fila offline devolve a mesma nota (arquitetura, 5.2) |
 | `capturada_em` | timestamptz | quando a foto foi tirada (pode ser bem antes de `criado_em`, se ficou na fila sem internet) |
 | `qualidade_captura` | jsonb | medidas da avaliação no PWA (resolução, sombra, exposição, enquadramento, QR lido) e se o usuário escolheu "usar mesmo assim" (arquitetura, 5.1). Só números — calibra os limites (proposta, P11) |
@@ -341,6 +351,12 @@ stateDiagram-v2
     pronta_revisao --> descartada: usuário desiste
     falhou --> [*]: usuário lança manualmente ou tenta outra foto
 ```
+
+**Mesma compra fotografada duas vezes (sem chave):** o service compara o `resultado` com as notas e despesas do lar — **sinal forte:** mesmo valor no mesmo dia, com até 6 h de diferença; **apoio:** mesmo CNPJ, cidade ou itens; **o nome da loja não entra** (conta e maquininha usam nomes diferentes). Encontrou: **avisa, sem bloquear**. "É a mesma compra" → `mesma_compra_de` preenchido, nada lançado de novo; o que a nota nova traz e faltava (ex.: fonte de pagamento) completa a outra — se a despesa já foi lançada, como sugestão de alteração. Não há `unique` para isso: dois gastos iguais podem ser legítimos (proposta, 9.1).
+
+**Comprovante sozinho:** vira despesa de **um item** (descrição = nome da loja), com a fonte sugerida pela forma de pagamento e final do cartão.
+
+**Sugestão da fonte de pagamento:** derivada, não gravada — forma impressa no cupom → última fonte usada por quem lança no mesmo estabelecimento (ou mesma `descricao`, sem CNPJ) → fonte que essa pessoa mais usa (proposta, 9.1).
 
 ### `nota_foto`
 | Coluna | Tipo | Regras |
@@ -406,9 +422,11 @@ Aberta na 3ª contestação (5.2). Pode cobrir **um item ou vários itens da mes
 - Quando todos confirmaram a versão atual: `valor_cobrado` recebe o valor acordado, as partes vão para `acordado` e a negociação para `acordada`, na mesma transação.
 
 ### `aprovacao` e `aprovacao_voto`
-Aprovação genérica por **todos os outros membros**, usada em:
+Aprovação genérica por **todos os outros membros ativos**, usada em:
 - **lançamento atrasado** (proposta, 6);
 - **fechamento do mês** (proposta, 5.1, condição 3).
+
+**Sem outros membros ativos** (espaço pessoal, ou lar em que só restou uma pessoa): a aprovação é **concedida automaticamente** — regra do sistema.
 
 | Coluna | Tipo | Regras |
 |---|---|---|
@@ -458,6 +476,7 @@ saldo do par = deve(A→B) − deve(B→A)      → positivo: A deve a B
 ```
 
 - **Acumulado entre meses** por construção — basta não filtrar por competência (proposta, 3.8).
+- **Por lar:** se as mesmas duas pessoas estão em dois lares (ex.: o casal e uma viagem com amigos), cada lar tem seu próprio saldo e fechamento; saldos de lares diferentes **não se compensam**.
 - Com o volume previsto, calcular na hora é barato. Se ficar lento: tabela de saldo mantida na mesma transação, ou "foto" do saldo em cada mês fechado.
 
 ### `mes` (proposta, 5)
@@ -510,7 +529,7 @@ Gerada todo mês pelo processo `jobs`.
 Previsto × realizado = `conta_prevista.valor_previsto` × `despesa.valor_total`.
 
 ### `renda`
-`(id, lar_id, membro_id, descricao, tipo [salario · extra], valor, data, competencia, recorrente boolean)` — base para relatórios e para a divisão proporcional à renda.
+`(id, usuario_id, descricao, tipo [salario · extra], valor, data, competencia, recorrente boolean)` — base para relatórios e para a divisão proporcional à renda. **Sem `lar_id`:** a renda é da pessoa (Q10); a divisão proporcional de um grupo usa a renda dos usuários dos seus membros ativos.
 
 **Privacidade (Q4):** os lançamentos de renda são visíveis **só para quem os registrou**. Os outros membros veem apenas o necessário para a divisão proporcional (o percentual resultante de cada um), nunca o detalhe. Regra do sistema, aplicada nos services.
 
@@ -549,8 +568,8 @@ Registro **imutável** de tudo que muda dinheiro ou status (proposta, 4.3: "todo
 | Pedido | O que acontece |
 |---|---|
 | **Excluir o lar** | Apaga tudo do lar (despesas, eventos, fotos, contas), depois de confirmação de **todos** os membros ativos e de um período de carência (ex.: 30 dias) |
-| **Usuário sai do lar / exclui a conta** | O histórico financeiro pertence também ao outro membro e **não pode sumir** do lado dele. O `usuario` é **anonimizado** (nome → "Ex-membro", e-mail e avatar apagados, `anonimizado_em` preenchido); `membro` fica com `status = saiu`; inscrições de push e sessões são apagadas |
-| **Exportar meus dados** | Arquivo com tudo em que o membro aparece (despesas, partes, acertos, renda, eventos) |
+| **Usuário sai do lar / exclui a conta** | O histórico financeiro pertence também ao outro membro e **não pode sumir** do lado dele. O `usuario` é **anonimizado** (nome → "Ex-membro", e-mail e avatar apagados, `anonimizado_em` preenchido); `membro` fica com `status = saiu`; inscrições de push e sessões são apagadas. **Renda** é apagada. **Fontes** citadas em despesas do lar são mantidas (o histórico do outro membro aponta para elas), com `final_cartao` apagado e `ativa = false`; as não usadas são apagadas |
+| **Exportar meus dados** | Arquivo com tudo em que o usuário aparece (despesas, partes, acertos, fontes, renda, eventos), em todos os lares de que participou |
 
 Dados sensíveis guardados: valores, itens comprados, renda. Nenhuma foto vai para o backup (arquitetura, 7.4) e nenhum desses dados vai para a telemetria (C18).
 
@@ -560,7 +579,7 @@ Dados sensíveis guardados: valores, itens comprados, renda. Nenhuma foto vai pa
 
 | # | Questão | Recomendação |
 |---|---|---|
-| Q1 | Um usuário pode participar de **mais de um lar**? | ✅ **Não.** Um lar por usuário, como regra do sistema; a estrutura (`membro`) continua N:N |
+| Q1 | Um usuário pode participar de **mais de um lar**? | ✅ **Sim (revista em 17/12/2026; antes: não).** Cada usuário tem um **espaço pessoal** automático (`lar.pessoal`) e pode participar de quantos lares compartilhados quiser. Sem migração: `membro` já era N:N. Saldos não se compensam entre lares (seção 8) |
 | Q2 | Alguém pode lançar uma despesa **que o outro pagou**? | ✅ **Não: quem lança é quem pagou.** Regra do **sistema, não do banco**, porque pode mudar (1.2). Contas fixas geradas pelo sistema são atribuídas ao pagador padrão |
 | Q3 | No modo **divisão total**, cada despesa precisa da confirmação do outro? | ✅ **Sim — mantém a proposta, 4.1:** qualquer parte atribuída a outro membro nasce `aguardando`, também na divisão total |
 | Q4 | A **renda** de um membro é visível para o outro? | ✅ **Detalhe privado** de quem registrou; os outros veem só o necessário para a divisão proporcional (seção 9) |
@@ -568,12 +587,15 @@ Dados sensíveis guardados: valores, itens comprados, renda. Nenhuma foto vai pa
 | Q6 | Interpretação das **rodadas** de contestação | ✅ **Confirmado:** as duas primeiras contestações voltam ao autor; a **3ª** abre a negociação |
 | Q7 | **Row-Level Security** no PostgreSQL | ⏸️ **Depois do MVP** — as FKs compostas e o filtro nos services cobrem o MVP |
 | Q8 | Condição "saldo quitado" do fechamento | ✅ **Recomendação adotada:** saldo **acumulado** = 0 no momento do fechamento |
+| Q9 | Como guardar a **taxa de serviço** e tratar contas sem nota fiscal? | ✅ **Item próprio** (`tipo = servico`), rateado pelo consumo; `nota.tipo_documento` distingue a conta; sem campo "pago" — despesa lançada é despesa paga (seções 5 e 6) |
+| Q10 | Fontes de pagamento e renda pertencem **ao lar ou à pessoa**? | ✅ **À pessoa** (`usuario_id`, sem `lar_id`). Necessário para o uso em vários lares (Q1). Pagador = dono da fonte segue como regra do sistema (seção 4) |
+| Q11 | Como tratar a **mesma compra fotografada duas vezes** (conta + comprovante)? | ✅ **Aviso na revisão, sem bloquear:** mesmo valor no mesmo dia (até 6 h), nome da loja ignorado; "é a mesma compra" grava `nota.mesma_compra_de`; `comprovante` como terceiro `tipo_documento` (seção 6) |
 
 ---
 
 ## 13. Fase 2 — esboço (fatura do cartão)
 
-- `fatura (id, lar_id, fonte_id, competencia, vencimento, valor_total, arquivo_origem)` — `unique (fonte_id, competencia)`.
+- `fatura (id, usuario_id, fonte_id, competencia, vencimento, valor_total, arquivo_origem)` — `unique (fonte_id, competencia)`. Da pessoa, como a fonte (Q10): uma fatura pode conter despesas de mais de um grupo.
 - `fatura_lancamento (id, fatura_id, data, descricao, valor, despesa_id)` — `despesa_id` preenchido na **conciliação** nota × fatura (UC4), para não duplicar.
 - Depende do formato de exportação da Caixa (proposta, P1).
 

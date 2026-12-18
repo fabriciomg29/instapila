@@ -1,6 +1,6 @@
 # InstaPila — Arquitetura
 
-> Versão 0.16 · 17/12/2026 · Status: stack definida (Next.js + TypeScript, Drizzle, login com Google); serviço de OCR desacoplado do Next (upload direto com token); serviço de voz previsto como serviço separado (pós-MVP); estilo arquitetural registrado (1.1); observabilidade com OpenTelemetry + Grafana Cloud gratuito, histórico local, Sentry gratuito e alertas pelo Telegram (11); fila no PostgreSQL; VPS na Europa; backup no Backblaze B2 com restic, sem fotos (7.4); limites e validação de upload (4.9); resultados do spike 2 de OCR refletidos (F1, 6.3, C21); custo de processamento e tempos máximos da cascata (F16, F18, 7.3); avaliação de qualidade da foto no PWA (5.1); fila de envio sem internet no PWA — fotos e lançamentos manuais (5.2, C22); decisões na seção 12
+> Versão 0.19 · 17/12/2026 · Status: stack definida (Next.js + TypeScript, Drizzle, login com Google); serviço de OCR desacoplado do Next (upload direto com token); serviço de voz previsto como serviço separado (pós-MVP); estilo arquitetural registrado (1.1); observabilidade com OpenTelemetry + Grafana Cloud gratuito, histórico local, Sentry gratuito e alertas pelo Telegram (11); fila no PostgreSQL; VPS na Europa; backup no Backblaze B2 com restic, sem fotos (7.4); limites e validação de upload (4.9); resultados do spike 2 de OCR refletidos (F1, 6.3, C21); custo de processamento e tempos máximos da cascata (F16, F18, 7.3); avaliação de qualidade da foto no PWA (5.1); fila de envio sem internet no PWA — fotos e lançamentos manuais (5.2, C22); contas sem nota fiscal e taxa de serviço (6.3, A14); comprovante de maquininha e aviso de mesma compra (6.3, A15); decisões na seção 12
 > Complementa a [proposta do sistema](proposta.md), em especial a seção 9.1 (importação de notas por foto + OCR).
 
 ---
@@ -201,7 +201,7 @@ Benefícios: testes rápidos do que mais importa; regras reaproveitadas pelo Nex
 
 ### 4.4 Autorização no acesso aos dados
 - O maior risco de um SaaS multi-inquilino é um usuário ver dados de **outro lar**.
-- **Toda** consulta ao banco filtra pelo lar do usuário autenticado, **dentro dos services** — nunca confiando só no middleware do Next.
+- **Toda** consulta ao banco filtra pelo lar da requisição, **dentro dos services**, depois de verificar que o usuário autenticado é **membro ativo** desse lar — nunca confiando só no middleware do Next. Como um usuário participa de vários lares (modelo de dados, Q1), o lar vem da requisição e nunca é deduzido só do usuário.
 - Motivo: em 2025 o Next.js teve uma vulnerabilidade (CVE-2025-29927) que permitia contornar o middleware. O middleware é uma camada extra, nunca a única.
 - Testes automatizados de isolamento entre lares (ver 9).
 
@@ -344,7 +344,7 @@ As demais regras (ordem de validação, token no cabeçalho, recusa por disco, `
 3. **Fila** — o worker pega o próximo job pendente. Requisições simultâneas aguardam na fila, em ordem; nada se perde.
 4. **Processamento** — pré-processamento → QR Code → OCR → interpretação → autocorreção/conferência (ver proposta, 9.1) → grava o JSON do resultado.
 5. **Aviso** — o worker sinaliza a conclusão (`NOTIFY`); o processo `jobs` recebe o sinal, passa a nota para **"pronta para revisão"** e envia **web push**: *"Nota do Rede Top pronta para revisar"*. O PWA também pode consultar o status da nota (fallback).
-6. **Revisão** — o usuário revisa, atribui itens ao outro membro e segue o fluxo de confirmação.
+6. **Revisão** — o usuário revisa, atribui itens ao outro membro e segue o fluxo de confirmação. Sugestão da fonte de pagamento, rateio da taxa de serviço e aviso de mesma compra fotografada duas vezes são **regra de negócio do Next** (proposta, 9.1); o OCR só informa o que está impresso.
 
 ### 5.1 Avaliação de qualidade da foto
 Objetivo: pedir outra foto **enquanto o usuário ainda está com o cupom na mão**, em vez de descobrir minutos depois que a leitura falhou (proposta, 9.1, passo 1).
@@ -355,7 +355,7 @@ Objetivo: pedir outra foto **enquanto o usuário ainda está com o cupom na mão
 |---|---|---|
 | QR Code legível | Leitura ao vivo na câmera (P10) | Melhor sinal único: se o QR foi lido, resolução e foco bastam |
 | Resolução | Lado maior ≥ ~3.000 px (F1) | Fotos reenviadas por app de mensagem perdem o QR (spike 2) |
-| Sombra | Variação de brilho do fundo do papel, em blocos, numa prévia reduzida | Separou bem as amostras do spike (85 × 23) |
+| Sombra | Variação de brilho do fundo do papel, em blocos, numa prévia reduzida — **só depois de recortar o papel** (o mesmo recorte do enquadramento) | Separou bem as amostras do spike (85 × 23), mas deu **alarme falso** em 2 comprovantes com fundo escuro (137 e 151) quando mediu a foto inteira |
 | Exposição | % de pixels estourados ou escuros demais | — |
 | Enquadramento | Área ocupada pelo cupom na foto | Cupom pequeno demais no quadro = letras pequenas |
 | Nitidez | Variância do Laplaciano | **Não usar sozinha:** nas amostras, as bordas da sombra elevaram a nota da foto pior |
@@ -457,6 +457,7 @@ sequenceDiagram
 {
   "nota_id": "8f3c…",
   "status": "concluido",
+  "tipo_documento": "nota_fiscal",
   "chave_acesso": "42261172377864000138651070003524541134169013",
   "emitente": { "cnpj": "72377864000138", "nome": "Rede Top Supermercados", "cidade": "Ibirama", "uf": "SC" },
   "data_emissao": "2026-11-15T09:26:35",
@@ -467,6 +468,7 @@ sequenceDiagram
       "valor_unit": 7.49, "valor_total": 14.98, "status": "corrigido" }
   ],
   "descontos": [ { "apos_item": 14, "valor": -4.00 } ],
+  "servico": null,
   "pagamento": { "tipo": "credito", "final_cartao": "1234" },
   "origem_chave": "qr_foto",
   "motor": "paddleocr_pt_medio_2x",
@@ -476,6 +478,9 @@ sequenceDiagram
 }
 ```
 
+- `tipo_documento`: `nota_fiscal`, `conta` (ex.: restaurante, sem valor fiscal) ou `comprovante` (via do cliente da maquininha: sem itens; `emitente`, `data_emissao`, `pagamento` e o valor em `conferencia.valor_a_pagar`). Em `conta` e `comprovante`, `chave_acesso`, `origem_chave` e `emitente.cnpj` podem ser nulos sem que isso seja falha.
+- `servico`: taxa de serviço impressa, ex.: `{ "percentual": 10, "valor": 13.10 }`; nulo se não houver. Fica **fora** de `itens`; a conferência passa a ser soma dos itens − descontos + serviço = total.
+- `pagamento`: nulo quando a forma de pagamento não está impressa.
 - `origem_chave`: `qr_pwa` (lido ao vivo no app), `qr_foto` ou `texto` (44 dígitos impressos, aceitos só com dígito verificador válido).
 - `motor`: qual etapa da cascata produziu o resultado (proposta, 9.1, passo 4) — alimenta a métrica de quantas notas precisam do modelo pesado.
 - **Nunca** contém o texto bruto do OCR: o cupom traz CPF do consumidor e parte do número do cartão (C21). Do cartão, só os **4 últimos dígitos**.
@@ -684,3 +689,5 @@ Objetivo: manter dados além da retenção do Grafana Cloud para gráficos e tel
 | A11 | Observabilidade | ✅ **Decidido:** OpenTelemetry + Grafana Cloud (plano gratuito) via Alloy; histórico só de agregados no banco `observabilidade` local; dados brutos apenas nos ~14 dias do Grafana Cloud (ver 11) |
 | A12 | Rastreamento de erros (inclui PWA) | ✅ **Decidido:** Sentry, plano gratuito, sem dados pessoais (ver 11.3) |
 | A13 | Canal de alertas | ✅ **Decidido:** Telegram (bot em grupo privado); e-mail como reserva para o que não integrar (ver 11.5) |
+| A14 | Contas sem nota fiscal | ✅ **Decidido (MVP):** aceitas no mesmo fluxo de OCR, com `tipo_documento` e `servico` no resultado (6.3); conta sempre considerada paga; taxa de serviço incluída se impressa e rateada pelo consumo; duplicata provável só gera aviso (proposta, 9.1; modelo de dados, Q9) |
+| A15 | Comprovante de maquininha e mesma compra fotografada duas vezes | ✅ **Decidido (MVP):** `comprovante` como terceiro `tipo_documento` (6.3); na revisão, mesmo valor no mesmo dia com até 6 h de diferença gera o aviso "é a mesma compra?" — o nome da loja não entra na comparação; nunca bloqueia (proposta, 9.1; modelo de dados, Q11) |

@@ -4,7 +4,35 @@
 
 ---
 
-## Última sessão (17/12/2026) — custo de processamento do OCR
+## Última sessão (17/12/2026) — público, grupos e página pública (conversa)
+
+- **Página pública:** analisado um site de referência (Next.js, SEO técnico bom; falhas: Google Analytics sem consentimento, páginas legais fora do sitemap). Proposta apresentada: home + páginas por público, calculadora de divisão de contas como conteúdo, Cloudflare Pages + Cloudflare Web Analytics, Search Console desde o 1º dia. **Domínio: `instapila.com.br`.** Nada registrado ainda.
+- **Público (concordado em conversa, não registrado):** sair do "só casais" para **"quem divide despesas"** (casais, repúblicas, famílias, **pais separados**, viagens); uso individual suportado, mas não anunciado no lançamento; evitar posicionar como finanças pessoais genéricas. Consequências a registrar quando o usuário decidir: Q1 (vários grupos por usuário), "lar" → "grupo" na interface, simplificação de dívidas em grupos de 3+, páginas por público.
+- **Fluxo do novo usuário (conversa):** espaço pessoal automático; uma pergunta no cadastro ("divide despesas com alguém?" / "agora não"); convite por link (WhatsApp) no cadastro, na hora de marcar um item como de outra pessoa ou pelo menu. **Pendentes de decisão:** atribuir item a convidado que ainda não entrou (recomendado: sim, `membro` com status `convidado`); escolher o grupo na revisão, sem mover dados entre grupos (recomendado).
+- **Decidido e registrado:** fontes de pagamento e renda são **da pessoa, não do lar** (modelo de dados v0.8, **Q10**; proposta v1.13, 3.2 e 7.3). Fatura (Fase 2) também é da pessoa.
+- **Decidido e registrado: Q1 revista** — cada usuário tem um **espaço pessoal** automático (`lar.pessoal`) e participa de quantos lares quiser; saldos não se compensam entre lares; aprovação sem outros membros ativos é automática; autorização verifica se o usuário é membro ativo do lar da requisição. Modelo de dados v0.9, proposta v1.14 (3.1, 7.1), arquitetura v0.18 (4.4).
+
+## Última tarefa (17/12/2026) — mesma compra fotografada duas vezes e comprovantes
+
+- O usuário confirmou que as notas 03 (conta) e 05 (comprovante) são **a mesma compra**. **Decidido e registrado:** aviso na revisão "é a mesma compra?" por mesmo valor no mesmo dia, até 6 h de diferença, **ignorando o nome da loja**; nunca bloqueia; "é a mesma compra" não lança de novo e completa a outra. `comprovante` vira terceiro tipo de documento (sozinho = despesa de um item). Métrica de sombra só depois de recortar o papel.
+- **Registrado:** proposta v1.15 (9.1, MVP, P11), arquitetura v0.19 (5.1, 5, 6.3, A15) e modelo de dados v0.10 (`nota.tipo_documento = comprovante`, `nota.mesma_compra_de`, Q11).
+
+## Antes (17/12/2026) — teste de OCR em conta e comprovantes de cartão
+
+- Testadas 3 fotos (1204 × 1600): a conta de restaurante (nota 03) e **2 comprovantes de maquininha** (notas 04 e 05), com RapidOCR 1× e 2×, PaddleOCR leve 1× e médio 1×.
+- **Resultado:** os campos essenciais (itens, valores, data/hora, CNPJ com DV, forma de pagamento, final do cartão) saíram certos em **todos** os motores; o rápido levou ~3–5 s. O parser do spike 2 só entende cupom fiscal (0 itens nas três); um **protótipo** novo, escrito e ajustado sobre estas mesmas fotos, extraiu tudo — falta validar com fotos inéditas.
+- **A nota 05 parece ser o pagamento da nota 03** (mesmo total, 39 min depois), mas o **nome da loja difere**: o aviso de duplicata aprovado (loja + data/hora + total) não pegaria, e a despesa seria lançada duas vezes.
+- **Métrica de sombra (P11) deu alarme falso** nos 2 comprovantes (137 e 151, contra 85 da foto ruim do spike 1), com OCR perfeito: ela mede o fundo da mesa junto. Precisa recortar o papel antes.
+- Decisões tomadas e registradas na tarefa seguinte (acima).
+- Scripts e cache na pasta temporária da sessão (não versionados).
+
+## Mesma data, antes (17/12/2026) — conta de restaurante (sem nota fiscal)
+
+- Analisada **visualmente** (sem rodar o OCR) a foto de uma conta de restaurante: 6 itens, subtotal R$ 131,00 + serviço de 10% R$ 13,10 = R$ 144,10; valores conferem. Sem CNPJ, chave, QR Code nem forma de pagamento.
+- **Decidido:** conta sempre considerada paga, sem perguntar; taxa de serviço incluída se impressa, removível e rateada pelo consumo; fonte de pagamento sugerida em destaque na revisão; contas sem nota fiscal aceitas normalmente; possível duplicata gera aviso, sem bloquear.
+- **Registrado:** proposta v1.12 (9.1 "Contas sem nota fiscal", UC1, MVP, P5), arquitetura v0.17 (5, 6.3, A14) e modelo de dados v0.7 (`item.tipo = servico`, `nota.tipo_documento`, Q9).
+
+## Mesma data, antes (17/12/2026) — custo de processamento do OCR
 
 - Estimado o custo se todas as fotos tivessem a qualidade da nota 2: ~10–15 s por nota na VPS (só o OCR rápido), ~1 h de CPU/mês para 300 notas; custo marginal praticamente zero (a VPS é custo fixo). Risco: o caminho pesado com ampliação 2× (218 s local) pode estourar o tempo máximo do job.
 - **Registrado:** arquitetura v0.13 (F16 provisório, novo F18 com tempos máximos por etapa da cascata — QR 3 s, OCR pesado 3 min, sem retentativa —, 7.3 capacidade); proposta v1.8 (passo 4 do pipeline, P7).
@@ -72,7 +100,7 @@
 ## Pendências gerais (em ordem sugerida)
 
 1. Página pública do produto (acima).
-2. **P5** — mais fotos de OCR: farmácia, padaria, posto e **uma foto em resolução original** (tirada pela câmera, não reenviada pelo WhatsApp) para testar o QR Code. Incluir **fotos ruins de propósito** (sombra, tremida, longe, escura) para calibrar os limites de qualidade (P11).
+2. **P5** — 3 fotos novas testadas em 17/12/2026 (conta e 2 comprovantes); faltam cupons fiscais de farmácia, padaria, posto e **uma foto em resolução original** (tirada pela câmera, não reenviada pelo WhatsApp) para testar o QR Code. Incluir **fotos ruins de propósito** (sombra, tremida, longe, escura) para calibrar os limites de qualidade (P11).
 3. Planejamento do MVP (backlog).
 4. Pastas vazias `api/` e `frontend/` do commit inicial: o usuário ainda não decidiu se remove (a arquitetura prevê um único app Next.js + serviço de OCR em Python).
-5. Nada foi versionado no git ainda (`docs/` e `CLAUDE.md` estão fora de commit).
+5. Fazer commit das alterações de 17/12/2026 sobre a conta de restaurante (os documentos anteriores já estão versionados).

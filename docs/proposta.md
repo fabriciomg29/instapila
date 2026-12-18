@@ -1,6 +1,6 @@
 # InstaPila — Proposta do Sistema
 
-> Versão 1.11 · 17/12/2026 · Status: proposta de produto fechada (pendências listadas na seção 12)
+> Versão 1.15 · 17/12/2026 · Status: proposta de produto fechada (pendências listadas na seção 12)
 
 ---
 
@@ -30,10 +30,10 @@ O projeto nasce pensado para virar um **SaaS** e também serve como projeto de a
 ## 3. Conceitos centrais
 
 ### 3.1 Lar (grupo)
-Espaço compartilhado onde as despesas acontecem. É a unidade de isolamento do SaaS (inquilino). O modelo suporta N membros; o produto inicial é pensado para 2 (casal). **Cada usuário participa de um único lar.**
+Espaço compartilhado onde as despesas acontecem. É a unidade de isolamento do SaaS (inquilino). O modelo suporta N membros; o produto inicial é pensado para 2 (casal). **Cada usuário tem um espaço pessoal**, criado automaticamente no cadastro (só ele, sem convites; despesas nascem confirmadas), e pode participar de **quantos lares compartilhados quiser**. Cada lar tem seu próprio saldo e fechamento; saldos de lares diferentes não se compensam.
 
 ### 3.2 Fonte de pagamento
-Meio pelo qual o dinheiro sai: cartão de crédito, débito, Pix, dinheiro, boleto. **Toda fonte tem um único dono** — não existem contas ou cartões conjuntos no modelo.
+Meio pelo qual o dinheiro sai: cartão de crédito, débito, Pix, dinheiro, boleto. **Toda fonte tem um único dono** — não existem contas ou cartões conjuntos no modelo. **A fonte é da pessoa, não do lar:** a lista de fontes é visível só para o dono; os outros membros veem apenas qual fonte pagou cada despesa compartilhada (modelo de dados, Q10).
 
 Cartões de crédito exigem **dia de fechamento** e **dia de vencimento**, usados para determinar em qual fatura (e portanto em qual mês) cada compra cai.
 
@@ -188,7 +188,7 @@ Despesa cuja competência (seção 3.7) cai em um **mês já fechado**:
 
 ### 7.1 Onboarding
 Na primeira entrada:
-1. Criar o lar e convidar o(s) outro(s) membro(s).
+1. O espaço pessoal já existe. Criar um lar compartilhado e convidar o(s) outro(s) membro(s) é **opcional** e pode ser feito depois.
 2. Escolher o modo de divisão (3.6).
 3. Cadastrar fontes de pagamento (cartões com fechamento e vencimento).
 4. Marcar e preencher **contas fixas** a partir de uma lista pré-configurada.
@@ -211,7 +211,7 @@ Mensalmente o sistema **gera as contas previstas**:
 Resultado: um **previsto × realizado** ("faltam R$ 1.200 em contas fixas até dia 10").
 
 ### 7.3 Renda
-Cada membro registra sua renda (salário, extras). Base para relatórios e para a divisão proporcional à renda. **O detalhe da renda é privado** de quem registrou; os outros membros veem só o resultado usado na divisão proporcional.
+Cada pessoa registra sua renda (salário, extras) — a renda é **da pessoa, não do lar** (modelo de dados, Q10). Base para relatórios e para a divisão proporcional à renda. **O detalhe da renda é privado** de quem registrou; os outros membros veem só o resultado usado na divisão proporcional.
 
 ---
 
@@ -219,7 +219,7 @@ Cada membro registra sua renda (salário, extras). Base para relatórios e para 
 
 | # | Caso de uso | Resumo |
 |---|---|---|
-| UC1 | Fotografar a nota (NFC-e) | Foto do cupom → OCR extrai itens e valores, QR Code dá a chave; usuário revisa, marca itens do outro e valores cobrados (ver 9.1) |
+| UC1 | Fotografar a nota (NFC-e) | Foto do cupom → OCR extrai itens e valores, QR Code dá a chave; usuário revisa, marca itens do outro e valores cobrados (ver 9.1). Aceita também contas sem nota fiscal, ex.: restaurante |
 | UC2 | Lançamento manual rápido | Valor, descrição, categoria, fonte, divisão — em poucos toques; funciona sem internet (9.3) |
 | UC3 | Classificar fatura do cartão | Importar fatura e marcar cada lançamento (meu / do outro / compartilhado) |
 | UC4 | Conciliar nota × fatura | Ligar a nota escaneada ao lançamento da fatura, sem duplicar |
@@ -315,6 +315,24 @@ Segunda amostra: **cupom de outro supermercado de Ibirama/SC**, 6 itens, 4 deles
 7. **Processamento assíncrono:** o usuário fotografa e segue; recebe notificação quando a nota estiver pronta para revisão.
 8. **Revisão:** a tela de revisão é a mesma onde o usuário atribui itens ao outro membro; linhas duvidosas aparecem destacadas.
 
+#### Contas sem nota fiscal (restaurante, bar, lanchonete)
+Motivadas por uma conta de restaurante real (6 itens, subtotal R$ 131,00, serviço R$ 13,10, total R$ 144,10), sem CNPJ, chave de acesso nem QR Code.
+
+- **São aceitas normalmente:** a falta de CNPJ, chave ou QR Code não é erro. O nome da loja vem do cabeçalho; as conferências possíveis são soma dos itens = subtotal e subtotal + serviço = total.
+- **Conta paga:** o app sempre assume que sim e não pergunta — despesa lançada é despesa paga.
+- **Taxa de serviço:** se estiver impressa, entra **incluída por padrão**, em linha própria, removível com um toque na revisão (o total se ajusta). Se não estiver impressa, o app não a inventa, mas permite adicionar. É **rateada na proporção do consumo de cada um** (quem consumiu R$ 50,00 assume R$ 5,00 de uma taxa de 10%); a parte do outro segue o fluxo de confirmação (4) e pode ser contestada sozinha.
+- **Mesma compra fotografada duas vezes:** a conta e o comprovante da maquininha, ou duas fotos do mesmo cupom. Caso real: conta de R$ 144,10 às 19:46 ("Meu Dog Favorito") e comprovante de débito de R$ 144,10 às 20:25 ("Hot Dog Prensado") — mesmo valor, horário e nome diferentes. Por isso:
+  - **sinal forte:** mesmo valor, no mesmo dia, com até **6 horas** de diferença (valor em configuração);
+  - **sinais de apoio:** mesmo CNPJ, mesma cidade, mesmos itens, quando os dois documentos os tiverem;
+  - **o nome da loja não conta** — conta e maquininha usam nomes diferentes;
+  - compara com as notas e despesas do lar; com chave de acesso, a duplicata continua sendo recusada pelo banco (e já no PWA, se o QR foi lido).
+
+  Na **revisão**, depois do OCR, o app avisa — "Parece a mesma compra de Meu Dog Favorito, 16/12, R$ 144,10" — e o usuário escolhe: **"É a mesma compra"** (nada é lançado de novo; o que a foto nova traz e faltava, como a forma de pagamento, completa a outra) ou **"São compras diferentes"** (lança normalmente). **Nunca bloqueia:** dois gastos iguais no mesmo dia podem ser legítimos. Não dá para avisar antes do envio: sem o OCR, o celular não sabe o valor.
+- **Comprovante da maquininha** (via do cliente): terceiro tipo de documento. Não tem itens, mas traz loja, CNPJ, valor, data/hora, forma de pagamento e final do cartão. **Sozinho**, vira uma despesa de um item, com a fonte já sugerida; **junto de uma conta**, cai no aviso acima e só completa a forma de pagamento. Teste com 2 comprovantes (17/12/2026): todos os campos certos em todos os motores, ~3–5 s no motor rápido.
+- **Leitura:** linhas sem preço fora da lista de itens (ex.: quadro "LEVAR BEBIDA", que repete as bebidas) são ignoradas; observações ("** sem ervilha") não são itens; a descrição pode ocupar duas linhas.
+
+**Forma de pagamento (vale para qualquer nota):** vem pré-selecionada e **em destaque** na revisão, com o efeito à vista ("Débito Caixa · conta em dezembro"), porque trocar débito por crédito pode mudar o mês da despesa (3.7). Ordem da sugestão: a impressa no cupom → a última usada por quem lança naquele estabelecimento → a que essa pessoa mais usa.
+
 #### Recomendação de uso
 Fotografar **logo após a compra** (no caixa ou no carro), antes de o papel térmico desbotar.
 
@@ -374,7 +392,8 @@ Fotografar **logo após a compra** (no caixa ou no carro), antes de o papel tér
 ### MVP — resolver a dor principal
 - Lar, convite, autenticação
 - **Importação de notas por foto + OCR, com QR Code e conferência de totais (UC1)** — principal diferencial do produto; fotografar funciona **sem internet** (fila de envio no celular)
-- Fontes de pagamento (com fechamento/vencimento de cartão)
+- Contas sem nota fiscal e comprovantes de maquininha, com taxa de serviço rateada e aviso de mesma compra fotografada duas vezes (9.1)
+- Fontes de pagamento (com fechamento/vencimento de cartão), sugeridas na revisão da nota
 - Lançamento manual com quem pagou, de quem é e valor cobrado — também **sem internet** (fila de envio, 9.3)
 - Consulta sem internet (somente leitura, última versão salva)
 - Fluxo de confirmação, contestação e negociação, com notificações
@@ -410,11 +429,11 @@ Fotografar **logo após a compra** (no caixa ou no carro), antes de o papel tér
 |---|---|---|
 | P1 | Formatos de exportação da fatura do cartão Caixa | Antes da Fase 2 |
 | P2 | ~~Spike de viabilidade da NFC-e na SEF/SC~~ — concluído: portal com captcha; decisão por foto + OCR (9.1) | ✅ Concluído |
-| P5 | Validar o OCR com mais amostras — **2 de ~5 feitas** (supermercado degradado e supermercado recente com descontos); faltam farmácia, padaria, posto e uma foto em resolução original (para o QR Code) | Fase 0 — antes do MVP |
+| P5 | Validar o OCR com mais amostras — **2 de ~5 feitas** (supermercado degradado e supermercado recente com descontos); a 3ª, uma **conta de restaurante** sem nota fiscal, foi analisada só visualmente — falta rodar o OCR; faltam também farmácia, padaria, posto e uma foto em resolução original (para o QR Code) | Fase 0 — antes do MVP |
 | P6 | Melhorar descrições dos itens: correção de trocas típicas (0→O, 1→I, U↔V) e busca do nome pelo EAN. Open Food Facts cobriu **~40%** dos EANs testados (spike 2) → complementar com um **catálogo próprio por EAN**, alimentado pelas descrições revisadas pelos usuários (dado de produto, não pessoal) | MVP |
 | P7 | Tempo de processamento do OCR (~100 s em CPU local): medir no servidor Linux. **Spike 2:** nota em bom estado sai certa em ~5 s com o motor rápido e sem ampliação → adotar **OCR em cascata** (9.1, passo 4) e medir quantas notas caem no modelo pesado. **Custo estimado** (arquitetura, 7.3): ~10–15 s por nota legível na VPS, ~1 h de CPU/mês para 300 notas; o risco é o caminho pesado com ampliação 2× (218 s local) estourar o tempo máximo do job — medir os dois caminhos na VPS antes de fixar F16/F18 | Antes da escolha de infraestrutura |
 | P8 | **Melhoria importante:** converter o modelo português do PaddleOCR para ONNX (paddle2onnx) e rodá-lo no RapidOCR/ONNX Runtime, buscando a precisão do modelo português (22/23) com tempo próximo do modelo rápido (~8 s). Comparativo de referência no item 9.1 | Após o MVP estar rodando |
-| P11 | Calibrar os limites da **avaliação de qualidade da foto** (9.1, passo 1) com as amostras da P5 e, depois, com os dados reais (`nota.qualidade_captura`). Teste inicial com 2 fotos: a medida de nitidez sozinha engana (a foto com sombra pontuou mais); a de sombra separou bem as duas | Antes do MVP (calibração inicial); revisar com uso real |
+| P11 | Calibrar os limites da **avaliação de qualidade da foto** (9.1, passo 1) com as amostras da P5 e, depois, com os dados reais (`nota.qualidade_captura`). Teste inicial com 2 fotos: a medida de nitidez sozinha engana (a foto com sombra pontuou mais); a de sombra separou bem as duas. **Teste com 2 comprovantes (17/12/2026): a medida de sombra deu alarme falso** (137 e 151, acima da foto ruim do spike 1) com OCR perfeito, porque incluiu o fundo escuro da mesa → medir só depois de recortar o papel | Antes do MVP (calibração inicial); revisar com uso real |
 | P12 | Validar a **fila de envio sem internet** em aparelhos reais: envio automático no Android (Background Sync), envio ao abrir no iPhone, limpeza de dados do Safari com o PWA instalado e não instalado, queda no meio do envio; lançamento manual offline com fonte desativada e mês fechado durante a espera | Antes do MVP |
 | P10 | Leitura do QR Code **ao vivo no PWA** (BarcodeDetector no Chrome/Android; biblioteca zxing em WebAssembly no iPhone): validar em aparelhos reais e com cupons longos | Antes do MVP |
 | P9 | Spike de lançamento por voz (9.4): 5–10 áudios reais, faster-whisper `small` × `medium` no servidor — tempo, precisão da transcrição e da extração (valor, fonte, divisão) | Após o MVP estar rodando |

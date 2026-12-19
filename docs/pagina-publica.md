@@ -1,6 +1,6 @@
 # InstaPila — Página pública
 
-> Versão 0.16 · 18/12/2026 · Status: estrutura, textos da home, hospedagem, tecnologia e analytics definidos; lista de espera a fechar (seção 7)
+> Versão 0.23 · 19/12/2026 · Status: estrutura, textos, hospedagem, tecnologia, analytics, lista de espera e identidade visual definidos (seção 7)
 > Complementa a [proposta do sistema](proposta.md) (produto e público) e a [arquitetura](arquitetura.md) (stack, 4.1–4.2).
 
 ---
@@ -35,7 +35,7 @@ Uma página, nesta ordem:
 
 | # | Seção | Conteúdo |
 |---|---|---|
-| 1 | **Abertura** | Título principal, uma frase com a proposta e o botão **"Entrar na lista de espera"** (ainda não há app para "começar grátis"). Título: **"Dividir despesas sem briga e sem planilha"**. Frase de apoio: **"Fotografe a nota, marque o que é de cada um e acertem no fim do mês. Nada é cobrado sem o outro concordar."** |
+| 1 | **Abertura** | Título principal, uma frase com a proposta e o botão **"Entrar na lista de espera"** (ainda não há app para "começar grátis"). Título: **"Dividir despesas sem briga e sem planilha"**. Frase de apoio: **"Fotografe a nota, marque o que é de cada um e acertem no fechamento das contas. Nada é cobrado sem o outro concordar."** |
 | 2 | **O problema** | Quem paga a maior parte some no fim do mês; a fatura mistura gastos de todos; os gastos viram valores soltos (proposta, 2) |
 | 3 | **Como funciona, em 3 passos** | Fotografe a nota → marque o que é de cada um → confirmem e acertem |
 | 4 | **Diferenciais** | Cada item da nota; cortesia visível; nada é cobrado sem o outro concordar; funciona sem internet |
@@ -134,6 +134,18 @@ O endereço `contato@instapila.com.br` ainda precisa ser criado (ex.: Cloudflare
 
 Os textos serão revistos depois que o site estiver pronto e for usado na prática.
 
+### 3.2 Identidade visual
+
+- **Tom:** leve e bem-humorado, sem exagero.
+- **Logo:** moeda amarela em dois tons, divididos por uma linha branca, com **R$** em verde, sem borda, ao lado do nome "InstaPila" (I e P maiúsculos). Arquivo: [marca/logo-moeda.svg](marca/logo-moeda.svg).
+- **Cores:** Mata `#0F4D31`, Folha `#2FB574`, Moeda `#FFCB2E` (tom escuro `#F5B800`), Hortelã `#EAF8EF`.
+- **Fontes:** Baloo 2 (títulos e nome) e Nunito (texto).
+- [Estudo visual](https://claude.ai/artifact/7WSyy3eGuznT2FiJmt3o1a).
+
+Ícones em `marca/`: `favicon.svg`, `favicon.ico` (16, 32 e 48 px), `apple-touch-icon.png` (180 px), `icon-192.png` e `icon-512.png`. As letras já são curvas (não dependem da fonte); no favicon o R$ é um pouco maior.
+
+Imagem de prévia (Open Graph, 1200 × 630): [marca/og-image.png](marca/og-image.png), com logo, título, endereço e um cupom de exemplo.
+
 ---
 
 ## 4. Outras páginas
@@ -161,6 +173,16 @@ Os textos serão revistos depois que o site estiver pronto e for usado na práti
 
 **Referência analisada (17/12/2026):** um site de finanças em Next.js com bom SEO técnico. Vale copiar: HTML pronto no servidor, redirecionamento para uma versão só, imagem de prévia, dados estruturados, conteúdo (guias e calculadoras) como principal fonte de visitas. Evitar: Google Analytics sem consentimento, termos e privacidade fora do sitemap, datas do sitemap todas iguais, muitas páginas rasas por palavra-chave, perguntas da home sem marcação FAQPage.
 
+### 5.1 Título e descrição para o Google
+
+| Página | `title` | `meta description` |
+|---|---|---|
+| Home | InstaPila: dividir despesas sem briga e sem planilha | Fotografe a nota, marque o que é de cada um e acertem no fechamento das contas. Para casais, repúblicas, famílias e viagens. Entre na lista de espera. |
+| `/privacidade` | Política de privacidade · InstaPila | Que dados o site do InstaPila trata, para quê, por quanto tempo e como exercer seus direitos pela LGPD. |
+| `/termos` | Termos de uso · InstaPila | As regras de uso do site do InstaPila e da lista de espera. |
+
+A prévia de compartilhamento (Open Graph) usa o mesmo título e descrição da home.
+
 ---
 
 ## 6. Medição
@@ -179,8 +201,9 @@ Os textos serão revistos depois que o site estiver pronto e for usado na práti
 | S3 | Estrutura da home | ✅ Seção 3 |
 | S4 | Textos da home | ✅ Aprovados (seções 3 e 3.1); melhorias serão apontadas com o site em uso |
 | S5 | Hospedagem | ✅ **Cloudflare Pages** (gratuito), site gerado como arquivos estáticos. O site público fica **separado do app para sempre**: site em `instapila.com.br` (Cloudflare), app em `app.instapila.com.br` (VPS). Não há migração e as URLs indexadas não mudam (arquitetura, A16) |
-| S6 | Lista de espera: onde guardar os e-mails | ⏳ **Tendência: (a)**, ainda não fechada. (a) Brevo, com confirmação dupla e envio para a lista (plano gratuito, consulta em 17/12/2026: 300 e-mails/dia e selo da Brevo nos e-mails; falta conferir a confirmação dupla); (b) função da Cloudflare com banco D1, sem terceiros, com envio de e-mails por nossa conta |
+| S6 | Lista de espera: onde guardar os e-mails | ✅ **Cloudflare D1**, gravado por uma função do Pages (Brevo descartada). Sem e-mail de confirmação na primeira versão; como enviar o aviso de lançamento fica para depois |
 | S7 | Nome do fundador na página | ✅ **Não aparece:** só a marca InstaPila. Dados estruturados sem `Person` |
 | S8 | Tecnologia do site | ✅ **Next.js com páginas estáticas**, coerente com a stack (A1/A2) |
 | S9 | Analytics | ✅ **Cloudflare Web Analytics** (seção 6); inscrições contadas na ferramenta da lista de espera |
 | S10 | Responsável pelos dados (LGPD) | ✅ **Pessoa física** (sem CNPJ). Política aprovada em [privacidade.md](privacidade.md) |
+| S11 | Tom e identidade da marca | ✅ **Leve e bem-humorada**; logo (moeda amarela com R$), cores e fontes na seção 3.2 |

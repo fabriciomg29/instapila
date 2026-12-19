@@ -1,6 +1,6 @@
 # InstaPila — Política de privacidade
 
-> Versão 1.0 · 18/12/2026 · Status: texto aprovado; não publicado
+> Versão 1.2 · 19/12/2026 · Status: texto aprovado; não publicado
 > Texto da página `/privacidade` ([página pública](pagina-publica.md), seção 4). Cobre só o site e a lista de espera; deve ser revisto antes de o app abrir.
 
 ---
@@ -20,7 +20,7 @@ Contato para qualquer assunto sobre seus dados: **contato@instapila.com.br**.
 
 | Dado | Para quê | Base legal (LGPD) |
 |---|---|---|
-| E-mail informado na lista de espera | Confirmar a inscrição e enviar novidades sobre o InstaPila | Seu consentimento |
+| E-mail informado na lista de espera | Registrar a inscrição e enviar novidades sobre o InstaPila | Seu consentimento |
 | Dados técnicos do acesso (ex.: endereço IP, navegador) | Entregar o site e protegê-lo contra abuso | Legítimo interesse |
 | Estatísticas de visita, sem cookies | Saber quais páginas são úteis | Legítimo interesse |
 
@@ -30,8 +30,7 @@ Não usamos cookies de publicidade nem de rastreamento, e **não vendemos dados*
 
 Só com os fornecedores que fazem o site funcionar:
 
-- **Cloudflare:** hospedagem do site e estatísticas de visita.
-- **Brevo:** guarda os e-mails da lista de espera e faz os envios.
+- **Cloudflare:** hospedagem do site, estatísticas de visita e armazenamento dos e-mails da lista de espera.
 
 Esses fornecedores podem tratar os dados fora do Brasil.
 
@@ -45,7 +44,7 @@ Você pode, a qualquer momento:
 
 - saber se tratamos seus dados e receber uma cópia;
 - corrigir ou apagar seus dados;
-- retirar o consentimento, pelo link presente em cada e-mail;
+- retirar o consentimento, escrevendo para o contato abaixo ou pelo link dos e-mails que enviarmos;
 - saber com quem os dados foram compartilhados;
 - reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
 

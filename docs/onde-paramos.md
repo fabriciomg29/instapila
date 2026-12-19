@@ -1,10 +1,21 @@
 # Onde paramos
 
-> Atualizado em 18/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
+> Atualizado em 19/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
 
 ---
 
-## Última tarefa (18/12/2026) — texto "Como funciona"
+## Última tarefa (19/12/2026) — termos, título do Google e ordem do trabalho
+
+- Rascunho dos **termos de uso** em `docs/termos.md` v0.1, a aprovar.
+- **Título e descrição** das páginas registrados (página pública v0.17, 5.1).
+- **Brevo descartada** (S6); alternativa a decidir. A política de privacidade (v1.1) está com a ferramenta em aberto.
+- **Identidade visual:** a conversar. **Contas e domínio** (Cloudflare, DNS, e-mail de contato): último item.
+
+- **Aprovados depois:** termos de uso (v1.0); lista de espera no **Cloudflare D1** (S6; privacidade v1.2, página pública v0.18, arquitetura v0.22); marca **leve e bem-humorada** (S11).
+
+- **Identidade visual decidida:** Moeda amiga (verde e amarelo, Baloo 2 + Nunito) com logo de **moeda toda amarela com R$, sem borda** (`docs/marca/logo-moeda.svg`; página pública v0.19, 3.2). Favicon e ícones gerados em `docs/marca/` (v0.22). Imagem de prévia em `docs/marca/og-image.png` (v0.23).
+
+## Antes (18/12/2026) — texto "Como funciona"
 
 - **Aprovado:** texto da seção "Como funciona, em 3 passos" (página pública v0.9, 3.1). Não houve commit.
 - **Aprovado:** texto dos "Diferenciais" (página pública v0.10, 3.1).
@@ -19,7 +30,7 @@
 - **Decidido:** o site público vai para o **Cloudflare Pages** (gratuito). Registrado em `pagina-publica.md` v0.2 (S5) e arquitetura v0.20 (A16).
 - **Decidido em seguida:** site **separado do app para sempre** (`instapila.com.br` no Cloudflare, app em `app.instapila.com.br` na VPS). S5 concluída: página pública v0.4, arquitetura v0.21 (4.1, 4.2, A16).
 - **Decidido:** nome do fundador não aparece, só a marca (S7); site em Next.js com páginas estáticas (S8). Página pública v0.5. **A resolver:** como identificar o controlador na política de privacidade (LGPD).
-- **Título da home decidido (S4):** "Dividir despesas sem briga e sem planilha" (página pública v0.6). Frase de apoio também decidida: "Fotografe a nota, marque o que é de cada um e acertem no fim do mês. Nada é cobrado sem o outro concordar."
+- **Título da home decidido (S4):** "Dividir despesas sem briga e sem planilha" (página pública v0.6). Frase de apoio também decidida: "Fotografe a nota, marque o que é de cada um e acertem no fechamento das contas. Nada é cobrado sem o outro concordar."
 - **Decidido:** analytics é o Cloudflare Web Analytics (S9). Página pública v0.7.
 - **Aprovado:** texto da seção "O problema" (página pública v0.8, 3.1).
 - **Lista de espera (S6):** grande chance de ser o plano gratuito da Brevo, ainda não fechado (`pagina-publica.md` v0.3). Limite de 300 e-mails/dia e selo da Brevo; falta conferir a confirmação dupla.
@@ -87,7 +98,7 @@
 
 ---
 
-## Próximo assunto: termos de uso; fechar a lista de espera (S6)
+## Próximo assunto: construir o site (precisa de aprovação)
 
 Estrutura e decisões em `docs/pagina-publica.md`. Textos da home concluídos. O roteiro abaixo é o levantamento original, já incorporado ao documento.
 
@@ -131,7 +142,7 @@ Estrutura e decisões em `docs/pagina-publica.md`. Textos da home concluídos. O
 
 ## Pendências gerais (em ordem sugerida)
 
-1. Página pública do produto: termos de uso, lista de espera (S6), e-mail de contato — `docs/pagina-publica.md`.
+1. Página pública do produto: construção do site, e-mail de contato — `docs/pagina-publica.md`.
 2. **P5** — 3 fotos novas testadas em 17/12/2026 (conta e 2 comprovantes); faltam cupons fiscais de farmácia, padaria, posto e **uma foto em resolução original** (tirada pela câmera, não reenviada pelo WhatsApp) para testar o QR Code. Incluir **fotos ruins de propósito** (sombra, tremida, longe, escura) para calibrar os limites de qualidade (P11).
 3. Planejamento do MVP (backlog).
 4. Pastas vazias `api/` e `frontend/` do commit inicial: o usuário ainda não decidiu se remove (a arquitetura prevê um único app Next.js + serviço de OCR em Python).

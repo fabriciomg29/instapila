@@ -1,10 +1,38 @@
 # Onde paramos
 
-> Atualizado em 17/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
+> Atualizado em 18/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
 
 ---
 
-## Última sessão (17/12/2026) — público, grupos e página pública (conversa)
+## Última tarefa (18/12/2026) — texto "Como funciona"
+
+- **Aprovado:** texto da seção "Como funciona, em 3 passos" (página pública v0.9, 3.1). Não houve commit.
+- **Aprovado:** texto dos "Diferenciais" (página pública v0.10, 3.1).
+- **Aprovado:** texto de "Para quem é", com a frase contida para pais separados (página pública v0.11, 3.1).
+- **Aprovado:** texto de "Privacidade", sem prometer que o CPF nunca é guardado, porque a foto o mostra por até 90 dias (página pública v0.12, 3.1).
+- **Aprovado:** as 7 "Perguntas frequentes" (página pública v0.13, 3.1).
+- **Aprovado:** chamado final e rodapé. **Textos da home concluídos (S4)**, a revisar com o site em uso (página pública v0.14). Falta criar `contato@instapila.com.br`.
+- **Decidido:** o responsável pelos dados é pessoa física (S10). Rascunho em **Política de privacidade aprovada** (`docs/privacidade.md` v1.0), com o nome "Fabrício M. Goulart".
+
+## Antes (17/12/2026) — hospedagem e textos do site público
+
+- **Decidido:** o site público vai para o **Cloudflare Pages** (gratuito). Registrado em `pagina-publica.md` v0.2 (S5) e arquitetura v0.20 (A16).
+- **Decidido em seguida:** site **separado do app para sempre** (`instapila.com.br` no Cloudflare, app em `app.instapila.com.br` na VPS). S5 concluída: página pública v0.4, arquitetura v0.21 (4.1, 4.2, A16).
+- **Decidido:** nome do fundador não aparece, só a marca (S7); site em Next.js com páginas estáticas (S8). Página pública v0.5. **A resolver:** como identificar o controlador na política de privacidade (LGPD).
+- **Título da home decidido (S4):** "Dividir despesas sem briga e sem planilha" (página pública v0.6). Frase de apoio também decidida: "Fotografe a nota, marque o que é de cada um e acertem no fim do mês. Nada é cobrado sem o outro concordar."
+- **Decidido:** analytics é o Cloudflare Web Analytics (S9). Página pública v0.7.
+- **Aprovado:** texto da seção "O problema" (página pública v0.8, 3.1).
+- **Lista de espera (S6):** grande chance de ser o plano gratuito da Brevo, ainda não fechado (`pagina-publica.md` v0.3). Limite de 300 e-mails/dia e selo da Brevo; falta conferir a confirmação dupla.
+
+## Antes (17/12/2026) — documento da página pública
+
+- A proposta da home, que só existia em conversa, foi registrada em **`docs/pagina-publica.md` (v0.1)**, já com o público **"quem divide despesas"** (casais em destaque; uso individual não anunciado). Estrutura da home em 8 seções, páginas futuras, SEO técnico, medição e decisões **S1–S9**.
+- **Decidido:** domínio (S1), público da página (S2), estrutura da home (S3).
+- **Em aberto:** textos da home, a começar pelo título (S4); hospedagem — Cloudflare Pages e site separado do app em `app.instapila.com.br` (S5); lista de espera — Brevo ou Cloudflare D1 (S6); nome do fundador na página (S7); tecnologia do site (S8); analytics (S9).
+- **Pendente:** refletir a mudança de público na proposta (1, Visão, ainda fala em "finanças para casais"); "lar" → "grupo" na interface; simplificação de dívidas em grupos de 3+.
+- `CLAUDE.md` passou a importar o documento novo.
+
+## Antes (17/12/2026) — público, grupos e página pública (conversa)
 
 - **Página pública:** analisado um site de referência (Next.js, SEO técnico bom; falhas: Google Analytics sem consentimento, páginas legais fora do sitemap). Proposta apresentada: home + páginas por público, calculadora de divisão de contas como conteúdo, Cloudflare Pages + Cloudflare Web Analytics, Search Console desde o 1º dia. **Domínio: `instapila.com.br`.** Nada registrado ainda.
 - **Público (concordado em conversa, não registrado):** sair do "só casais" para **"quem divide despesas"** (casais, repúblicas, famílias, **pais separados**, viagens); uso individual suportado, mas não anunciado no lançamento; evitar posicionar como finanças pessoais genéricas. Consequências a registrar quando o usuário decidir: Q1 (vários grupos por usuário), "lar" → "grupo" na interface, simplificação de dívidas em grupos de 3+, páginas por público.
@@ -59,7 +87,11 @@
 
 ---
 
-## Próximo assunto: página pública do produto (site no ar o quanto antes)
+## Próximo assunto: termos de uso; fechar a lista de espera (S6)
+
+Estrutura e decisões em `docs/pagina-publica.md`. Textos da home concluídos. O roteiro abaixo é o levantamento original, já incorporado ao documento.
+
+## Roteiro original: página pública do produto (site no ar o quanto antes)
 
 **Por quê agora:** o domínio já está registrado. Colocar uma página no ar cedo dá tempo para o Google descobrir, indexar e começar a confiar no site, e para acumular conteúdo e links — tudo isso leva meses. Quando o MVP ficar pronto, o site já estará consolidado e a entrada será mais orgânica.
 
@@ -93,13 +125,13 @@
    - Analytics que respeite a LGPD: self-hosted sem cookies (ex.: Umami, Plausible) ou Google Analytics com banner de consentimento.
    - Metas: inscrições na lista de espera.
 
-**A confirmar com o usuário:** qual é o domínio registrado e o nome/marca final do produto.
+**Confirmado:** domínio `instapila.com.br`; nome InstaPila.
 
 ---
 
 ## Pendências gerais (em ordem sugerida)
 
-1. Página pública do produto (acima).
+1. Página pública do produto: termos de uso, lista de espera (S6), e-mail de contato — `docs/pagina-publica.md`.
 2. **P5** — 3 fotos novas testadas em 17/12/2026 (conta e 2 comprovantes); faltam cupons fiscais de farmácia, padaria, posto e **uma foto em resolução original** (tirada pela câmera, não reenviada pelo WhatsApp) para testar o QR Code. Incluir **fotos ruins de propósito** (sombra, tremida, longe, escura) para calibrar os limites de qualidade (P11).
 3. Planejamento do MVP (backlog).
 4. Pastas vazias `api/` e `frontend/` do commit inicial: o usuário ainda não decidiu se remove (a arquitetura prevê um único app Next.js + serviço de OCR em Python).

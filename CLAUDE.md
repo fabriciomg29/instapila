@@ -17,6 +17,7 @@ Os documentos abaixo são carregados em toda sessão. Antes de propor ou decidir
 - Proposta do sistema (produto, regras de negócio, fases, pendências): @docs/proposta.md
 - Arquitetura (serviços, fila, upload, observabilidade, backup, decisões A1–A15): @docs/arquitetura.md
 - Modelo de dados (tabelas, estados, saldo, auditoria, questões Q1–Q11): @docs/modelo-de-dados.md
+- Página pública (público, estrutura da home, SEO, decisões S1–S9): @docs/pagina-publica.md
 
 ## Como trabalhar neste projeto
 

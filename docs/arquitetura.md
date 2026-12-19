@@ -1,6 +1,6 @@
 # InstaPila — Arquitetura
 
-> Versão 0.19 · 17/12/2026 · Status: stack definida (Next.js + TypeScript, Drizzle, login com Google); serviço de OCR desacoplado do Next (upload direto com token); serviço de voz previsto como serviço separado (pós-MVP); estilo arquitetural registrado (1.1); observabilidade com OpenTelemetry + Grafana Cloud gratuito, histórico local, Sentry gratuito e alertas pelo Telegram (11); fila no PostgreSQL; VPS na Europa; backup no Backblaze B2 com restic, sem fotos (7.4); limites e validação de upload (4.9); resultados do spike 2 de OCR refletidos (F1, 6.3, C21); custo de processamento e tempos máximos da cascata (F16, F18, 7.3); avaliação de qualidade da foto no PWA (5.1); fila de envio sem internet no PWA — fotos e lançamentos manuais (5.2, C22); contas sem nota fiscal e taxa de serviço (6.3, A14); comprovante de maquininha e aviso de mesma compra (6.3, A15); decisões na seção 12
+> Versão 0.21 · 17/12/2026 · Status: stack definida (Next.js + TypeScript, Drizzle, login com Google); serviço de OCR desacoplado do Next (upload direto com token); serviço de voz previsto como serviço separado (pós-MVP); estilo arquitetural registrado (1.1); observabilidade com OpenTelemetry + Grafana Cloud gratuito, histórico local, Sentry gratuito e alertas pelo Telegram (11); fila no PostgreSQL; VPS na Europa; backup no Backblaze B2 com restic, sem fotos (7.4); limites e validação de upload (4.9); resultados do spike 2 de OCR refletidos (F1, 6.3, C21); custo de processamento e tempos máximos da cascata (F16, F18, 7.3); avaliação de qualidade da foto no PWA (5.1); fila de envio sem internet no PWA — fotos e lançamentos manuais (5.2, C22); contas sem nota fiscal e taxa de serviço (6.3, A14); comprovante de maquininha e aviso de mesma compra (6.3, A15); site público no Cloudflare Pages, separado do app (A16); decisões na seção 12
 > Complementa a [proposta do sistema](proposta.md), em especial a seção 9.1 (importação de notas por foto + OCR).
 
 ---
@@ -169,7 +169,7 @@ sequenceDiagram
 ### 4.1 Decisões
 | Item | Escolha | Motivo |
 |---|---|---|
-| Front + API | **Next.js (App Router) + TypeScript** | Tipos compartilhados entre tela e API; um repositório e um deploy; rotas organizadas; SSR; SEO para as páginas públicas (landing, preços) |
+| Front + API | **Next.js (App Router) + TypeScript** | Tipos compartilhados entre tela e API; um repositório e um deploy; rotas organizadas; SSR |
 | ORM | **Drizzle** | Próximo do SQL (bom para a fila com `SKIP LOCKED` e `LISTEN/NOTIFY`); schema em TypeScript; migrações versionadas |
 | Autenticação | **Login com Google** (OAuth) | Menos atrito para convidar o parceiro; sem senha para guardar. Biblioteca a definir na implementação (ex.: Auth.js ou Better Auth) |
 | PWA | Service worker com **Serwist** | Instalação na tela inicial e web push |
@@ -177,7 +177,7 @@ sequenceDiagram
 | OCR | **Serviço Python separado**: ocr-api (FastAPI) + worker-ocr | O PaddleOCR só existe em Python; serviço independente do Next (ver 4.7) |
 
 ### 4.2 Expectativas sobre o Next.js
-- **SEO** ajuda só nas páginas públicas; o app fica atrás de login.
+- **SEO** não é papel do app: ele fica atrás de login, em `app.instapila.com.br`. As páginas públicas são um site estático separado, no Cloudflare Pages (A16).
 - **Segurança:** o Next dá boa base (renderização no servidor, proteção de CSRF em Server Actions), mas **não traz autorização** — as regras de acesso são nossas (ver 4.4).
 - **Tarefas em segundo plano** não são papel do Next — ficam no processo `jobs` (ver 4.5).
 - **Uploads de fotos** não passam pelo Next — vão direto ao serviço de OCR (ver 4.7).
@@ -691,3 +691,4 @@ Objetivo: manter dados além da retenção do Grafana Cloud para gráficos e tel
 | A13 | Canal de alertas | ✅ **Decidido:** Telegram (bot em grupo privado); e-mail como reserva para o que não integrar (ver 11.5) |
 | A14 | Contas sem nota fiscal | ✅ **Decidido (MVP):** aceitas no mesmo fluxo de OCR, com `tipo_documento` e `servico` no resultado (6.3); conta sempre considerada paga; taxa de serviço incluída se impressa e rateada pelo consumo; duplicata provável só gera aviso (proposta, 9.1; modelo de dados, Q9) |
 | A15 | Comprovante de maquininha e mesma compra fotografada duas vezes | ✅ **Decidido (MVP):** `comprovante` como terceiro `tipo_documento` (6.3); na revisão, mesmo valor no mesmo dia com até 6 h de diferença gera o aviso "é a mesma compra?" — o nome da loja não entra na comparação; nunca bloqueia (proposta, 9.1; modelo de dados, Q11) |
+| A16 | Hospedagem do site público | ✅ **Decidido:** Cloudflare Pages (gratuito), arquivos estáticos, **separado do app para sempre**: site em `instapila.com.br`, app (PWA e API) em `app.instapila.com.br` na VPS. São dois deploys; o site continua no ar se a VPS cair ([página pública](pagina-publica.md), S5) |

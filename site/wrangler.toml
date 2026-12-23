@@ -1,0 +1,9 @@
+name = "instapila-site"
+pages_build_output_dir = "out"
+compatibility_date = "2026-12-01"
+
+# Lista de espera. Trocar o database_id pelo do banco criado na conta (ver README).
+[[d1_databases]]
+binding = "DB"
+database_name = "instapila-lista"
+database_id = "00000000-0000-0000-0000-000000000000"

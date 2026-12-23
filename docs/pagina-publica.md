@@ -1,6 +1,6 @@
 # InstaPila — Página pública
 
-> Versão 0.23 · 19/12/2026 · Status: estrutura, textos, hospedagem, tecnologia, analytics, lista de espera e identidade visual definidos (seção 7)
+> Versão 0.51 · 22/12/2026 · Status: estrutura, textos, hospedagem, tecnologia, analytics, lista de espera e identidade visual definidos (seção 7)
 > Complementa a [proposta do sistema](proposta.md) (produto e público) e a [arquitetura](arquitetura.md) (stack, 4.1–4.2).
 
 ---
@@ -36,8 +36,8 @@ Uma página, nesta ordem:
 | # | Seção | Conteúdo |
 |---|---|---|
 | 1 | **Abertura** | Título principal, uma frase com a proposta e o botão **"Entrar na lista de espera"** (ainda não há app para "começar grátis"). Título: **"Dividir despesas sem briga e sem planilha"**. Frase de apoio: **"Fotografe a nota, marque o que é de cada um e acertem no fechamento das contas. Nada é cobrado sem o outro concordar."** |
-| 2 | **O problema** | Quem paga a maior parte some no fim do mês; a fatura mistura gastos de todos; os gastos viram valores soltos (proposta, 2) |
-| 3 | **Como funciona, em 3 passos** | Fotografe a nota → marque o que é de cada um → confirmem e acertem |
+| 2 | **Como funciona, em 3 passos** | Fotografe a nota → marque o que é de cada um → confirmem e acertem |
+| 3 | **O problema** | Quem paga a maior parte some no fim do mês; a fatura mistura gastos de todos; os gastos viram valores soltos (proposta, 2) |
 | 4 | **Diferenciais** | Cada item da nota; cortesia visível; nada é cobrado sem o outro concordar; funciona sem internet |
 | 5 | **Para quem é** | Casais em destaque; repúblicas, famílias, pais separados e viagens. Cada um com link para a sua página, quando existir (seção 4) |
 | 6 | **Privacidade** | LGPD, sem venda de dados, fotos apagadas em 90 dias, CPF do cupom não extraído nem salvo (a foto, que pode mostrá-lo, é apagada em 90 dias) |
@@ -48,51 +48,88 @@ Uma página, nesta ordem:
 
 ### 3.1 Textos aprovados
 
-**2. O problema**
+Os títulos curtos de cada item (em negrito) não levam ponto final.
 
-> **No fim do mês, a conta não fecha na cabeça de ninguém**
+O cupom da abertura mostra um **churrasco de 4 pessoas**: carne e carvão de todos, cerveja de quem bebe, sorvete só seu; total R$ 278,00, te devem R$ 185,00 no início. Os amigos são fictícios (Pedro, João e Juca, que não bebe). O visitante **toca na etiqueta** de um item e **escolhe quem divide** (Você, Pedro, João, Juca; dá para desmarcar todos, e então você paga sozinho), em botões que abrem e fecham suavemente (desmarcados ficam com texto e borda cinza); o rodapé mostra quanto cada um deve e, por último, o "Te devem", na hora, com um destaque em cada valor que muda (o número dá um pulinho de tamanho e o "Te devem" solta um anel de luz amarelo; sem efeito ao abrir a página nem para quem desativa animações); a sobra dos centavos fica com quem pagou. A imagem de compartilhamento é fixa.
+
+**2. Como funciona**
+
+> **Fotografou, marcou, acertou**
 >
-> - **Quem paga mais some.** Você passa o cartão o mês inteiro e, no fim, parece que não pagou nada.
-> - **A fatura mistura tudo.** O que é seu, o que é do outro e o que é dos dois aparecem na mesma lista.
-> - **"R$ 800 no mercado" não diz nada.** Sem os itens, não dá para saber para onde o dinheiro foi nem dividir com justiça.
+> 1. **Fotografe a nota**\
+>    O InstaPila lê os itens e os valores para você conferir. Sem nota, dá para lançar à mão.
+> 2. **Marque o que é de cada um**\
+>    Seu, do outro ou dividido. Quem pagou decide quanto cobrar.
+> 3. **Confirmem e acertem**\
+>    Cada um vê o que foi atribuído a si, confirma ou contesta, e o saldo mostra quem deve a quem.
 
-**3. Como funciona**
+**3. O problema**
 
-> **Da nota ao acerto, em 3 passos**
+> **Cadê o dinheiro?**
 >
-> 1. **Fotografe a nota.** O InstaPila lê os itens e os valores para você conferir. Sem nota, dá para lançar à mão.
-> 2. **Marque o que é de cada um.** Seu, do outro ou dividido. Quem pagou decide quanto cobrar.
-> 3. **Confirmem e acertem.** Cada um vê o que foi atribuído a si, confirma ou contesta, e o saldo mostra quem deve a quem.
+> - **Quem paga mais parece que não pagou nada**\
+>   Você passa o cartão o mês todo, mas ninguém soma o que saiu do seu bolso.
+> - **A fatura mistura tudo**\
+>   O seu, o do outro e o dos dois, tudo na mesma lista.
+> - **"R$ 800" não diz nada**\
+>   Sem os itens, não dá para dividir com justiça.
+
+Cada item é um cartão com uma cena ilustrativa (quanto você pagou × quanto aparece; lançamentos da fatura com "de quem?"; "R$ 800 no mercado" com interrogações).
 
 **4. Diferenciais**
 
-> **O que o InstaPila faz de diferente**
+> **O pulo do gato**
 >
-> - **Item por item.** O mercado deixa de ser um valor único: cada produto pode ser de uma pessoa ou dividido.
-> - **Cortesia que aparece.** Pagou R$ 100 pelo outro e quis cobrar só R$ 20? Os R$ 80 ficam registrados como o que você assumiu.
-> - **Nada é cobrado no escuro.** Quem vai pagar vê a nota inteira e concorda ou contesta antes de entrar no saldo.
-> - **Funciona sem internet.** Fotografe ou lance na hora; o envio acontece quando a conexão voltar.
+> - **Item por item**\
+>   Cada produto pode ser de um ou dividido.
+> - **Cortesia que aparece**\
+>   O que você deixou de cobrar fica registrado.
+> - **Nada é cobrado no escuro**\
+>   Só entra no saldo depois que a pessoa concorda.
+> - **Funciona sem internet**\
+>   Fotografe na hora, até no fundo do mercado.
 
 **5. Para quem é**
 
-> **Para quem divide despesas**
+> **Quem divide com você?**
 >
 > **Casais** *(destaque)*
-> Aluguel, mercado, jantar e presente: cada um vê o que é de quem, mesmo quando só um passa o cartão.
+> Cada um vê o que é de quem, mesmo quando só um passa o cartão.
 >
-> - **Repúblicas.** O mercado é de todos, o iogurte não.
-> - **Famílias.** As contas da casa divididas entre quem ajuda a pagar.
-> - **Pais separados.** Cada gasto com os filhos registrado, para os dois acompanharem.
-> - **Viagens.** Um grupo só para a viagem, com saldo separado do resto.
+> - **Repúblicas**\
+>   O mercado é de todos, o iogurte não.
+> - **Famílias**\
+>   As contas da casa divididas entre quem ajuda a pagar.
+> - **Pais separados**\
+>   Cada gasto com os filhos registrado para os dois.
+> - **Viagens**\
+>   Um grupo só para a viagem, separado do resto.
 
 **6. Privacidade**
 
 > **Seus dados são seus**
 >
-> - **Não vendemos dados.**
-> - **Fotos apagadas em 90 dias.** Os itens e valores continuam nos seus lançamentos.
-> - **CPF não vira registro.** O InstaPila não extrai nem salva o CPF impresso no cupom.
-> - **Feito conforme a LGPD.** Você pode exportar ou excluir seus dados.
+> - **Não vendemos dados**\
+>   Nem para anunciantes.
+> - **Fotos apagadas em 90 dias**\
+>   Os itens e valores continuam com você.
+> - **CPF não vira registro**\
+>   Não extraímos nem salvamos.
+> - **Feito conforme a LGPD**\
+>   Você leva ou apaga quando quiser.
+
+Nas seções 4 a 6, cada item é um cartão com uma cena ilustrativa (não são telas do app). Testado um estilo retrô (anos 60 a 90) nos cartões e **descartado** por ficar chamativo demais.
+
+No cartão **Casais**, ao passar o mouse (ou tocar), as moedas balançam e cada etiqueta gira no eixo X e mostra uma frase:
+
+| Etiqueta | Frase |
+|---|---|
+| Aluguel | Entra todo mês como conta fixa, já dividido do jeito que vocês combinaram. |
+| Mercado | Fotografe o cupom e marque o que é seu, da outra pessoa ou dos dois. |
+| Jantar | A conta do restaurante serve mesmo sem nota fiscal, com o serviço dividido pelo consumo. |
+| Presente | Se você pagou e não quer cobrar, o valor fica registrado como cortesia. |
+
+Quem desativa animações no aparelho vê só a frase.
 
 **7. Perguntas frequentes**
 
@@ -121,8 +158,12 @@ Uma página, nesta ordem:
 
 **8. Chamado final e rodapé**
 
+O chamado final fica em um cartão no padrão das outras seções (branco, borda Mata, sombra deslocada), com uma cena de moedas amarelas no alto; não é mais uma faixa amarela. O rodapé é uma faixa verde Mata: marca com a frase "Dividir despesas sem briga e sem planilha" à esquerda, links (privacidade, termos e e-mail) em coluna à direita e, depois de uma divisória, o © 2026.
+
+Espaçamento: cada seção tem 60 px de respiro vertical em cima e embaixo, em qualquer tela, o título fica a 2,25 rem do conteúdo e o chamado final tem uma divisória fina sobre as perguntas frequentes (mesmo fundo). Os cartões têm 1 rem de margem interna (antes .75 rem) e 1,25 a 1,5 rem entre a cena e o texto. Título e texto ficam mais afastados: 0,6 a 0,7 rem nos cartões e 1,5 rem entre o título da abertura e a frase de apoio.
+
 > **Chega de fazer conta de cabeça**
-> Entre na lista de espera e avisamos quando o InstaPila abrir.
+> O InstaPila ainda está em desenvolvimento: estamos construindo um app para dividir despesas item por item, sem planilha e sem briga. Entre na lista de espera e avisamos por e-mail assim que ele abrir, com as novidades do caminho.
 >
 > **[Entrar na lista de espera]**
 > Usamos seu e-mail só para falar do InstaPila. Você pode sair quando quiser.
@@ -139,16 +180,33 @@ Os textos serão revistos depois que o site estiver pronto e for usado na práti
 - **Tom:** leve e bem-humorado, sem exagero.
 - **Logo:** moeda amarela em dois tons, divididos por uma linha branca, com **R$** em verde, sem borda, ao lado do nome "InstaPila" (I e P maiúsculos). Arquivo: [marca/logo-moeda.svg](marca/logo-moeda.svg).
 - **Cores:** Mata `#0F4D31`, Folha `#2FB574`, Moeda `#FFCB2E` (tom escuro `#F5B800`), Hortelã `#EAF8EF`.
+- **Formulários:** sem rótulo visível (o texto "Seu e-mail" fica dentro do campo); no foco, borda e brilho em `#F5B800`, em todos os campos e botões de formulário.
 - **Fontes:** Baloo 2 (títulos e nome) e Nunito (texto).
 - [Estudo visual](https://claude.ai/artifact/7WSyy3eGuznT2FiJmt3o1a).
 
 Ícones em `marca/`: `favicon.svg`, `favicon.ico` (16, 32 e 48 px), `apple-touch-icon.png` (180 px), `icon-192.png` e `icon-512.png`. As letras já são curvas (não dependem da fonte); no favicon o R$ é um pouco maior.
+
+Ilustrações dos 3 passos: cenas desenhadas em HTML e CSS, no mesmo estilo das demais seções (cartão com borda Mata e sombra deslocada, fundos lisos da marca): cupom na mira da câmera sobre fundo amarelo; itens com etiquetas "dos dois", "do outro" e "seu" sobre fundo laranja-claro; e dois celulares (Você − 77,70 em vermelho, Pedro + 77,70 em verde) com a moeda no meio sobre fundo verde. Substituem os desenhos a lápis, que destoavam do resto do site e ficam guardados em [marca/passos/](marca/passos/).
 
 Imagem de prévia (Open Graph, 1200 × 630): [marca/og-image.png](marca/og-image.png), com logo, título, endereço e um cupom de exemplo.
 
 ---
 
 ## 4. Outras páginas
+
+**Todos os links do site abrem na mesma aba** (22/12/2026, revoga a regra de nova aba do mesmo dia): cartões, links de texto, menu, logo e rodapé.
+
+**Páginas de assunto (21/12/2026, no ar no site local):** cada seção da home com cartões leva a uma página de grupo (`/como-funciona`, `/cade-o-dinheiro`, `/diferenciais`, `/para-quem-e`, `/seus-dados`) e **cada cartão tem a sua própria página** (`/grupo/assunto`, 19 no total), para que cada assunto seja indexado e compartilhado sozinho. A página do grupo traz a apresentação, um cartão por assunto, perguntas frequentes e a lista de espera. A página do assunto traz o texto com cena e exemplo em forma de história (personagens fictícios), "Veja também" com os outros assuntos do grupo, **todas as perguntas** (as do assunto e as do grupo, com FAQPage e BreadcrumbList), a lista de espera e o rodapé. Clicar em um cartão da home abre a página do assunto. O conteúdo fica em `site/app/assuntos.tsx`; as rotas são `app/[grupo]` e `app/[grupo]/[assunto]`. Todas estão no sitemap.
+
+| Grupo | Páginas de assunto |
+|---|---|
+| `/como-funciona` | `fotografe-a-nota`, `marque-o-que-e-de-cada-um`, `confirmem-e-acertem` |
+| `/cade-o-dinheiro` (história de Ana e Bruno) | `quem-paga-mais-some`, `fatura-mistura-tudo`, `valor-solto` |
+| `/diferenciais` (comparativo com a planilha) | `item-por-item`, `cortesia`, `nada-cobrado-no-escuro`, `sem-internet` |
+| `/para-quem-e` | `casais`, `republicas`, `familias`, `pais-separados`, `viagens` |
+| `/seus-dados` | `nao-vendemos-dados`, `fotos-apagadas-em-90-dias`, `cpf`, `lgpd` |
+
+Cada página precisa de texto de verdade (nenhuma página rasa, seção 1). Para pais separados, a página diz que o InstaPila só organiza o registro dos gastos e não substitui acordo nem decisão judicial.
 
 | Página | Quando | Observação |
 |---|---|---|
@@ -182,6 +240,10 @@ Imagem de prévia (Open Graph, 1200 × 630): [marca/og-image.png](marca/og-image
 | `/termos` | Termos de uso · InstaPila | As regras de uso do site do InstaPila e da lista de espera. |
 
 A prévia de compartilhamento (Open Graph) usa o mesmo título e descrição da home.
+
+### 5.2 Implementação
+
+Construído em `site/` (19/12/2026), ainda **não publicado**: home, `/privacidade`, `/termos`, `/obrigado` (sem indexação), sitemap, robots e a função `POST /api/lista` (D1), com campo-armadilha contra robôs e resposta igual para e-mail repetido. Passos para publicar em [site/README.md](../site/README.md).
 
 ---
 

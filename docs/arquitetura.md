@@ -1,6 +1,6 @@
 # InstaPila — Arquitetura
 
-> Versão 0.22 · 19/12/2026 · Status: stack definida (Next.js + TypeScript, Drizzle, login com Google); serviço de OCR desacoplado do Next (upload direto com token); serviço de voz previsto como serviço separado (pós-MVP); estilo arquitetural registrado (1.1); observabilidade com OpenTelemetry + Grafana Cloud gratuito, histórico local, Sentry gratuito e alertas pelo Telegram (11); fila no PostgreSQL; VPS na Europa; backup no Backblaze B2 com restic, sem fotos (7.4); limites e validação de upload (4.9); resultados do spike 2 de OCR refletidos (F1, 6.3, C21); custo de processamento e tempos máximos da cascata (F16, F18, 7.3); avaliação de qualidade da foto no PWA (5.1); fila de envio sem internet no PWA — fotos e lançamentos manuais (5.2, C22); contas sem nota fiscal e taxa de serviço (6.3, A14); comprovante de maquininha e aviso de mesma compra (6.3, A15); site público no Cloudflare Pages, separado do app (A16); decisões na seção 12
+> Versão 0.24 · 20/12/2026 · Status: stack definida (Next.js + TypeScript, Drizzle, login com Google); serviço de OCR desacoplado do Next (upload direto com token); serviço de voz previsto como serviço separado (pós-MVP); estilo arquitetural registrado (1.1); observabilidade com OpenTelemetry + Grafana Cloud gratuito, histórico local, Sentry gratuito e alertas pelo Telegram (11); fila no PostgreSQL; VPS na Europa; backup no Backblaze B2 com restic, sem fotos (7.4); limites e validação de upload (4.9); resultados do spike 2 de OCR refletidos (F1, 6.3, C21); custo de processamento e tempos máximos da cascata (F16, F18, 7.3); avaliação de qualidade da foto no PWA (5.1); fila de envio sem internet no PWA — fotos e lançamentos manuais (5.2, C22); contas sem nota fiscal e taxa de serviço (6.3, A14); comprovante de maquininha e aviso de mesma compra (6.3, A15); site público no Cloudflare Pages, separado do app (A16); nota longa em várias fotos (5.3, A17); decisões na seção 12
 > Complementa a [proposta do sistema](proposta.md), em especial a seção 9.1 (importação de notas por foto + OCR).
 
 ---
@@ -83,6 +83,8 @@ flowchart LR
 ```
 
 ### 2.2 Sequência: importação de uma nota por foto
+
+O diagrama mostra o caso de uma foto; a nota longa está na 5.3.
 
 ```mermaid
 sequenceDiagram
@@ -199,6 +201,8 @@ ocr/             ← Python: serviço de OCR (independente)
 
 Benefícios: testes rápidos do que mais importa; regras reaproveitadas pelo Next e pelo `jobs`; independência do framework se um dia surgir app nativo ou outro back.
 
+O **site público** fica fora dessa estrutura, em `site/` (A16): projeto Next.js próprio, exportado como arquivos estáticos, com a função da lista de espera em `site/functions/`.
+
 ### 4.4 Autorização no acesso aos dados
 - O maior risco de um SaaS multi-inquilino é um usuário ver dados de **outro lar**.
 - **Toda** consulta ao banco filtra pelo lar da requisição, **dentro dos services**, depois de verificar que o usuário autenticado é **membro ativo** desse lar — nunca confiando só no middleware do Next. Como um usuário participa de vários lares (modelo de dados, Q1), o lar vem da requisição e nunca é deduzido só do usuário.
@@ -230,7 +234,8 @@ O upload segue o padrão de **URL pré-assinada**: o Next **autoriza**, o servi�
 - Emitido pelo Next em `POST /api/notas`, depois de validar sessão e lar.
 - **JWT assinado com par de chaves** (ex.: ES256/EdDSA): o Next assina com a **chave privada**; o ocr-api tem só a **chave pública** — mesmo que o serviço de OCR seja comprometido, ele não consegue emitir tokens.
 - Conteúdo (claims): `nota_id`, `lar_id`, `user_id`, expiração de **5 minutos**.
-- **Uso único:** a tabela da fila tem restrição de unicidade por `nota_id` — um segundo upload com o mesmo token é recusado pelo banco.
+- **Uma autorização por foto:** em nota com várias fotos, cada uma tem seu token (claims com `ordem`); o ocr-api não sobrescreve uma foto já recebida (5.3).
+- **Uso único:** a tabela da fila tem restrição de unicidade por `nota_id` — depois do job criado, nenhum upload é aceito para a nota.
 
 **Fronteira de responsabilidades**
 | Next.js | Serviço de OCR |
@@ -276,7 +281,7 @@ A ordem é o que impede que um arquivo enorme ou sem autorização chegue ao dis
 6. **Tipo real** — pelos primeiros bytes (assinatura do arquivo), não pela extensão nem pelo `Content-Type` → `415`.
 7. **Dimensões** — lidas do **cabeçalho da imagem, sem decodificar**; fora dos limites → `422`.
 8. **Normalização** — decodifica com limite de pixels, redimensiona se preciso, recodifica em JPEG e **descarta o original e os metadados** (EXIF, inclusive GPS).
-9. **Job** — grava a foto normalizada no volume, cria o job (único por nota — reuso do token → `409`), responde `202`.
+9. **Gravação e job** — grava a foto normalizada no volume (foto já recebida ou nota já com job → `409`) e responde `202`. Com uma foto, cria o job aqui; na nota longa, o job é criado no "Concluir" (5.3). O job é único por nota.
 
 #### 4.9.2 Foto da nota (MVP)
 
@@ -300,6 +305,7 @@ A ordem é o que impede que um arquivo enorme ou sem autorização chegue ao dis
 | F16 | **Worker — tempo por job** | **5 min**; estourou → falha e retentativa (6.2). **Provisório:** fixar só depois de medir na VPS os dois caminhos da cascata (proposta, P7) | Caminho rápido leva ~10–15 s; o pesado com ampliação 2× levou 218 s em CPU local e pode passar de 5 min na VPS. Recuperação de travados (> 10 min) continua como rede de segurança |
 | F18 | **Worker — tempo por etapa da cascata** | QR Code no servidor: **3 s**; OCR pesado: **3 min**. Estourou o OCR pesado → a nota vai para revisão com o melhor resultado obtido e as linhas duvidosas marcadas (`revisar`), **sem retentativa** | No spike 2 foram tentadas 100+ combinações para ler o QR — em produção seria CPU desperdiçada. Repetir um OCR que estourou o tempo só repete o custo; retentativa fica para falhas reais (erro, queda do worker) |
 | F17 | **Token de upload** | **5 min**, uso único (já definido em 4.7) | — |
+| F19 | **Fotos por nota** | **10** | Teto da nota longa (5.3); valor inicial, a calibrar (proposta, P13) |
 
 #### 4.9.3 Áudio (pós-MVP, voz-api)
 
@@ -422,6 +428,42 @@ sequenceDiagram
 5. **Recusa por dado desatualizado** (fonte desativada, membro que saiu, categoria removida): `422` com o motivo; o lançamento fica na lista **"precisa da sua atenção"** para corrigir e reenviar. Nunca é descartado em silêncio.
 6. **Notificação ao outro membro** só quando a despesa chega ao servidor.
 7. **Limite:** lançamentos manuais ocupam poucos KB; mesmo assim, aviso de item parado na fila há mais de 3 dias.
+
+---
+
+### 5.3 Nota longa (várias fotos)
+Cupons que não cabem em uma foto (proposta, 9.1). A câmera fica **dentro do PWA** (`getUserMedia`), com o final da foto anterior transparente no alto para alinhar. As fotos ficam no celular até o **"Concluir"**; refazer uma foto acontece só no aparelho.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Usuário
+    participant P as PWA
+    participant N as Next.js
+    participant O as ocr-api
+    participant W as worker-ocr
+
+    U->>P: fotografa os trechos em sequência
+    U->>P: "Concluir"
+    loop cada foto
+        P->>N: pede token (nota, ordem)
+        N-->>P: token
+        P->>O: PUT /ocr/upload
+        O-->>P: 202 Accepted
+    end
+    P->>N: pede token de conclusão (nota, quantidade de fotos)
+    N-->>P: token
+    P->>O: POST /ocr/concluir
+    O->>O: confere se todas as fotos chegaram e cria o job
+    O-->>P: 202 Accepted
+    W->>W: lê cada foto e une os trechos
+```
+
+- O ocr-api continua escrevendo **apenas na fila**: as fotos ficam em um caminho por nota e ordem, e o worker devolve os dados de cada uma no resultado, para o `jobs` gravar `nota_foto`.
+- **União dos trechos** (worker, sem regra de negócio): pelo número do item impresso; sem numeração, pelas linhas repetidas. Trecho ausente vira aviso na conferência.
+- **Reenvio:** `409` em foto já recebida conta como enviada; o PWA segue para a próxima.
+- **A medir** (proposta, P13): os tempos F16 e F18 e a meta de 3 min (11.5) foram pensados para uma foto.
+- A câmera do PWA pode entregar resolução menor que a do app de câmera, principalmente no iPhone (P13).
 
 ---
 
@@ -692,3 +734,4 @@ Objetivo: manter dados além da retenção do Grafana Cloud para gráficos e tel
 | A14 | Contas sem nota fiscal | ✅ **Decidido (MVP):** aceitas no mesmo fluxo de OCR, com `tipo_documento` e `servico` no resultado (6.3); conta sempre considerada paga; taxa de serviço incluída se impressa e rateada pelo consumo; duplicata provável só gera aviso (proposta, 9.1; modelo de dados, Q9) |
 | A15 | Comprovante de maquininha e mesma compra fotografada duas vezes | ✅ **Decidido (MVP):** `comprovante` como terceiro `tipo_documento` (6.3); na revisão, mesmo valor no mesmo dia com até 6 h de diferença gera o aviso "é a mesma compra?" — o nome da loja não entra na comparação; nunca bloqueia (proposta, 9.1; modelo de dados, Q11) |
 | A16 | Hospedagem do site público | ✅ **Decidido:** Cloudflare Pages (gratuito), arquivos estáticos (mais uma função do Pages com banco D1 para a lista de espera), **separado do app para sempre**: site em `instapila.com.br`, app (PWA e API) em `app.instapila.com.br` na VPS. São dois deploys; o site continua no ar se a VPS cair ([página pública](pagina-publica.md), S5) |
+| A17 | Nota longa (várias fotos) | ✅ **Decidido (MVP):** câmera dentro do app, botão manual, uma autorização por foto e job criado no "Concluir" (5.3). Disparo automático depois do MVP; vídeo não adotado (proposta, 9.1) |

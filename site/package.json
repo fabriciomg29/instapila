@@ -1,0 +1,25 @@
+{
+  "name": "instapila-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "preview": "next build && wrangler pages dev out",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/lista.test.ts",
+    "db:local": "wrangler d1 execute instapila-lista --local --file=schema.sql"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.0"
+  }
+}

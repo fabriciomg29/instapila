@@ -1,6 +1,6 @@
 # InstaPila — Proposta do Sistema
 
-> Versão 1.15 · 17/12/2026 · Status: proposta de produto fechada (pendências listadas na seção 12)
+> Versão 1.16 · 20/12/2026 · Status: proposta de produto fechada (pendências listadas na seção 12)
 
 ---
 
@@ -297,7 +297,7 @@ Segunda amostra: **cupom de outro supermercado de Ibirama/SC**, 6 itens, 4 deles
 - **O cupom traz o CPF do consumidor e parte do número do cartão** — confirma as decisões de LGPD (fotos fora do backup, retenção de 90 dias) e exige que o **resultado do OCR nunca guarde o texto bruto** (ver arquitetura, C21).
 
 #### Pipeline proposto
-1. **Captura (PWA):** câmera com guia de enquadramento e orientações ("sem sombra, cupom reto, luz uniforme"); cupons longos em várias fotos. **Foto tirada pela câmera do app, na resolução original** — imagens reenviadas por aplicativos de mensagem chegam comprimidas e perdem o QR Code (spike 2). **Leitura do QR Code ao vivo no PWA** durante o enquadramento (P10): a chave já chega com a foto e permite avisar "esta nota já foi importada" antes do upload.
+1. **Captura (PWA):** câmera com guia de enquadramento e orientações ("sem sombra, cupom reto, luz uniforme"); cupons longos em várias fotos, pelo **modo "nota longa"** (abaixo). **Foto tirada pela câmera do app, na resolução original** — imagens reenviadas por aplicativos de mensagem chegam comprimidas e perdem o QR Code (spike 2). **Leitura do QR Code ao vivo no PWA** durante o enquadramento (P10): a chave já chega com a foto e permite avisar "esta nota já foi importada" antes do upload.
    - **Avaliação da qualidade da foto no celular, antes do envio (MVP — camada 1):** o app confere QR Code lido ao vivo (melhor sinal de resolução e foco), resolução mínima (F1), **sombra** sobre o papel, luz estourada ou escura demais e enquadramento. Abaixo do limite, mostra um aviso específico ("tem sombra sobre o cupom — tente outra posição") com as opções **tirar outra foto** ou **usar mesmo assim** — nunca bloqueia, porque um cupom desbotado não melhora com outra foto. É no momento da captura que refazer custa pouco: depois, o cupom pode já ter ido para o lixo. Detalhes em [arquitetura, 5.1](arquitetura.md).
    - **Camada 2 (depois do MVP):** o app espera alguns segundos pelo resultado do OCR rápido ("lendo a nota…"); se as conferências não fecharem, oferece tirar outra foto ou processar mesmo assim no modelo pesado. Avaliar depois de medir quantas notas caem no caminho pesado (P7).
    - **Funciona sem internet (MVP):** a foto é salva primeiro no próprio celular, numa **fila de envio**, e enviada quando houver conexão — no Android automaticamente, mesmo com o app fechado; no iPhone, ao abrir o app. A tela mostra "nota salva — será enviada quando houver conexão" e "N notas aguardando envio". A foto só sai do celular depois que o servidor confirma o recebimento. Detalhes em [arquitetura, 5.2](arquitetura.md).
@@ -314,6 +314,22 @@ Segunda amostra: **cupom de outro supermercado de Ibirama/SC**, 6 itens, 4 deles
    - EAN, CNPJ e chave de acesso validados pelos dígitos verificadores.
 7. **Processamento assíncrono:** o usuário fotografa e segue; recebe notificação quando a nota estiver pronta para revisão.
 8. **Revisão:** a tela de revisão é a mesma onde o usuário atribui itens ao outro membro; linhas duvidosas aparecem destacadas.
+
+#### Nota longa: várias fotos (MVP)
+A compra do mês gera um cupom que não cabe em uma foto. A **câmera fica dentro do app**: a pessoa não tira foto na galeria para depois anexar.
+
+1. Toca em **"Nota longa"** e a câmera abre.
+2. Enquadra o topo e fotografa; a câmera **continua aberta**.
+3. O **final da foto anterior aparece transparente no alto da tela**; ela desce o celular até encaixar e fotografa de novo.
+4. No fim, toca em **"Concluir"**: tudo é enviado junto, como **uma nota só**.
+
+- A avaliação de qualidade roda em cada foto; dá para **refazer só a que saiu ruim**, antes de concluir.
+- Sem internet, as fotos esperam na fila do celular (passo 1 do pipeline).
+- Os trechos são unidos pelo **número do item impresso no cupom** (ou, sem numeração, pelas linhas repetidas). Se faltar um trecho, a revisão avisa ("faltam os itens 31 a 34").
+- **Depois do MVP — disparo automático:** a pessoa só desliza o celular e o app fotografa quando a imagem está parada e nítida.
+- **A validar (P13):** a resolução que a câmera dentro do PWA entrega, principalmente no iPhone.
+
+**Vídeo do cupom — não adotado.** Teste em 20/12/2026: vídeo de 7,8 s (478 × 850), cerca de 80 itens. O OCR rápido, nos 39 quadros mais nítidos, não montou nenhum item; o pesado, em 2 quadros, leu só pedaços do início. Causas: resolução baixa e movimento rápido. Vídeo em resolução original e gravado devagar não foi testado.
 
 #### Contas sem nota fiscal (restaurante, bar, lanchonete)
 Motivadas por uma conta de restaurante real (6 itens, subtotal R$ 131,00, serviço R$ 13,10, total R$ 144,10), sem CNPJ, chave de acesso nem QR Code.
@@ -392,6 +408,7 @@ Fotografar **logo após a compra** (no caixa ou no carro), antes de o papel tér
 ### MVP — resolver a dor principal
 - Lar, convite, autenticação
 - **Importação de notas por foto + OCR, com QR Code e conferência de totais (UC1)** — principal diferencial do produto; fotografar funciona **sem internet** (fila de envio no celular)
+- **Nota longa** em várias fotos, com a câmera dentro do app e botão manual (9.1)
 - Contas sem nota fiscal e comprovantes de maquininha, com taxa de serviço rateada e aviso de mesma compra fotografada duas vezes (9.1)
 - Fontes de pagamento (com fechamento/vencimento de cartão), sugeridas na revisão da nota
 - Lançamento manual com quem pagou, de quem é e valor cobrado — também **sem internet** (fila de envio, 9.3)
@@ -435,6 +452,7 @@ Fotografar **logo após a compra** (no caixa ou no carro), antes de o papel tér
 | P8 | **Melhoria importante:** converter o modelo português do PaddleOCR para ONNX (paddle2onnx) e rodá-lo no RapidOCR/ONNX Runtime, buscando a precisão do modelo português (22/23) com tempo próximo do modelo rápido (~8 s). Comparativo de referência no item 9.1 | Após o MVP estar rodando |
 | P11 | Calibrar os limites da **avaliação de qualidade da foto** (9.1, passo 1) com as amostras da P5 e, depois, com os dados reais (`nota.qualidade_captura`). Teste inicial com 2 fotos: a medida de nitidez sozinha engana (a foto com sombra pontuou mais); a de sombra separou bem as duas. **Teste com 2 comprovantes (17/12/2026): a medida de sombra deu alarme falso** (137 e 151, acima da foto ruim do spike 1) com OCR perfeito, porque incluiu o fundo escuro da mesa → medir só depois de recortar o papel | Antes do MVP (calibração inicial); revisar com uso real |
 | P12 | Validar a **fila de envio sem internet** em aparelhos reais: envio automático no Android (Background Sync), envio ao abrir no iPhone, limpeza de dados do Safari com o PWA instalado e não instalado, queda no meio do envio; lançamento manual offline com fonte desativada e mês fechado durante a espera | Antes do MVP |
+| P13 | Validar o **modo "nota longa"** (9.1): resolução da câmera dentro do PWA em Android e iPhone; união dos trechos com 4–5 fotos originais de uma mesma compra do mês; tempo de processamento com várias fotos. A nota testada também trouxe dois casos **a decidir**: pagamento com **dois cartões** (hoje há uma fonte por despesa) e linhas **"Desconto:"** entre os itens | Antes do MVP |
 | P10 | Leitura do QR Code **ao vivo no PWA** (BarcodeDetector no Chrome/Android; biblioteca zxing em WebAssembly no iPhone): validar em aparelhos reais e com cupons longos | Antes do MVP |
 | P9 | Spike de lançamento por voz (9.4): 5–10 áudios reais, faster-whisper `small` × `medium` no servidor — tempo, precisão da transcrição e da extração (valor, fonte, divisão) | Após o MVP estar rodando |
 | P3 | Comportamento de compras parceladas | Quando o recurso entrar no escopo |

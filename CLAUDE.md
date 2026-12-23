@@ -2,7 +2,7 @@
 
 Finanças para casais: registra **quem pagou** e **de quem era** cada gasto, até o item da nota fiscal, com confirmação, contestação e negociação entre os membros do lar. Entregue como PWA, pensado para virar SaaS e também como projeto de aprendizado do ciclo completo (front, back, banco, CI/CD, infraestrutura, observabilidade).
 
-**Fase atual:** definição de produto e arquitetura — ainda **sem código**. Não escrever código de aplicação sem aprovação explícita do usuário.
+**Fase atual:** definição de produto e arquitetura. O **site público** (lista de espera) já está em `site/`; o **app** ainda não tem código. Não escrever código de aplicação sem aprovação explícita do usuário.
 
 ## Onde paramos (ler primeiro)
 
@@ -37,3 +37,4 @@ Os documentos abaixo são carregados em toda sessão. Antes de propor ou decidir
 
 - `docs/` — os documentos acima.
 - `api/` e `frontend/` — pastas vazias do commit inicial. A arquitetura decidida é **um único app Next.js** (front + API) mais o serviço Python de OCR (arquitetura, 4.3); a estrutura de pastas será criada quando a implementação começar.
+- `site/` — site público (Next.js estático + função da lista de espera, Cloudflare Pages). Ver `site/README.md`.

@@ -1,6 +1,6 @@
 # InstaPila — Modelo de Dados
 
-> Versão 0.10 · 17/12/2026 · Status: questões Q1–Q11 respondidas (seção 12); Q1 revista — espaço pessoal + vários lares por usuário; fontes de pagamento e renda pertencem ao usuário, não ao lar (Q10); contas sem nota fiscal e taxa de serviço (`nota.tipo_documento`, `item.tipo = servico`); comprovante de maquininha e mesma compra fotografada duas vezes (`nota.mesma_compra_de`, Q11); ajustes do spike 2 de OCR; avaliação de qualidade da foto (`nota.qualidade_captura`); envio sem internet (`nota.id_cliente`, `capturada_em`, `despesa.id_cliente`, `criada_no_aparelho_em`); pronto para revisão final
+> Versão 0.11 · 20/12/2026 · Status: questões Q1–Q11 respondidas (seção 12); Q1 revista — espaço pessoal + vários lares por usuário; fontes de pagamento e renda pertencem ao usuário, não ao lar (Q10); contas sem nota fiscal e taxa de serviço (`nota.tipo_documento`, `item.tipo = servico`); comprovante de maquininha e mesma compra fotografada duas vezes (`nota.mesma_compra_de`, Q11); ajustes do spike 2 de OCR; avaliação de qualidade da foto (`nota.qualidade_captura`); várias fotos por nota no MVP (Q5 revista); envio sem internet (`nota.id_cliente`, `capturada_em`, `despesa.id_cliente`, `criada_no_aparelho_em`); pronto para revisão final
 > Complementa a [proposta do sistema](proposta.md) (regras de negócio) e a [arquitetura](arquitetura.md) (fila, serviços, observabilidade).
 
 ---
@@ -369,7 +369,7 @@ stateDiagram-v2
 | `remover_em` | timestamptz | criação + 90 dias (C6) |
 | `removida_em` | timestamptz | preenchido pelo `jobs` ao apagar o arquivo |
 
-Ver **Q5**: a arquitetura hoje prevê **um token e um job por nota**, o que não cobre várias fotos.
+**Várias fotos por nota (Q5):** um token **por foto** e **um job por nota**, criado no "Concluir" (arquitetura, 5.3). As linhas de `nota_foto` são gravadas pelo `jobs` com os dados devolvidos pelo worker. `nota.qualidade_captura` guarda as medidas de cada foto.
 
 ### `job` — a fila (arquitetura, 6)
 Única tabela em que ocr-api, worker-ocr e (pós-MVP) voz-api escrevem.
@@ -379,7 +379,7 @@ Ver **Q5**: a arquitetura hoje prevê **um token e um job por nota**, o que não
 | `id` | uuid | PK |
 | `tipo` | enum | `ocr` · `voz` |
 | `lar_id` | uuid | da claim do token — usado na cota de jobs pendentes por lar (arquitetura, F15) |
-| `referencia_id` | uuid | `nota_id` (OCR) ou a entrada de voz; **`unique (tipo, referencia_id)`** = token de uso único |
+| `referencia_id` | uuid | `nota_id` (OCR) ou a entrada de voz; **`unique (tipo, referencia_id)`** = um job por nota; depois dele, nenhum token daquela nota é aceito |
 | `status` | enum | `pendente` · `processando` · `concluido` · `falhou` |
 | `tentativas` | smallint | máx. 3 |
 | `disponivel_em` | timestamptz | intervalo crescente entre tentativas |
@@ -583,7 +583,7 @@ Dados sensíveis guardados: valores, itens comprados, renda. Nenhuma foto vai pa
 | Q2 | Alguém pode lançar uma despesa **que o outro pagou**? | ✅ **Não: quem lança é quem pagou.** Regra do **sistema, não do banco**, porque pode mudar (1.2). Contas fixas geradas pelo sistema são atribuídas ao pagador padrão |
 | Q3 | No modo **divisão total**, cada despesa precisa da confirmação do outro? | ✅ **Sim — mantém a proposta, 4.1:** qualquer parte atribuída a outro membro nasce `aguardando`, também na divisão total |
 | Q4 | A **renda** de um membro é visível para o outro? | ✅ **Detalhe privado** de quem registrou; os outros veem só o necessário para a divisão proporcional (seção 9) |
-| Q5 | **Várias fotos por nota** (cupom longo) | ✅ **Recomendação adotada:** MVP com **uma foto por nota** (como na arquitetura). Depois: token **por foto** (claims `nota_id` e `ordem`) e job criado quando o usuário toca em "Enviar" após a última foto. `nota_foto` já suporta |
+| Q5 | **Várias fotos por nota** (cupom longo) | ✅ **Revista em 20/12/2026: entra no MVP** (antes: uma foto por nota). Câmera dentro do app, token **por foto** (claims `nota_id` e `ordem`) e job criado no "Concluir" (arquitetura, 5.3). `nota_foto` já suporta |
 | Q6 | Interpretação das **rodadas** de contestação | ✅ **Confirmado:** as duas primeiras contestações voltam ao autor; a **3ª** abre a negociação |
 | Q7 | **Row-Level Security** no PostgreSQL | ⏸️ **Depois do MVP** — as FKs compostas e o filtro nos services cobrem o MVP |
 | Q8 | Condição "saldo quitado" do fechamento | ✅ **Recomendação adotada:** saldo **acumulado** = 0 no momento do fechamento |

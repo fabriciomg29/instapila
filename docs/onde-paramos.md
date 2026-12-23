@@ -1,10 +1,48 @@
 # Onde paramos
 
-> Atualizado em 19/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
+> Atualizado em 22/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
 
 ---
 
-## Última tarefa (19/12/2026) — termos, título do Google e ordem do trabalho
+## Última tarefa (22/12/2026) — links na mesma aba
+
+- **Feito:** regra revertida: todos os links do site abrem na mesma aba (página pública v0.50, 4). Tipos passaram. Sem commit.
+
+## Antes (21/12/2026) — concorrentes
+
+- **Feito:** leitura de 4 sites (Valloin, Snabber, FamilyFin, Casal Sem Dívidas), registrada em `docs/concorrentes.md` v0.1. Nenhum faz quem pagou × de quem era por item; concorrem por controle financeiro geral e entrada pelo banco. Riscos: esforço de fotografar e preço. Não copiar Open Finance, IA "mentor" etc.
+- **Em andamento:** testar os apps até onde der, sem criar conta com dados do usuário. **Pendentes:** conferir Splitwise e Tricount; validar com 2–3 casais reais; usar a lista de espera para medir interesse.
+
+## Antes (20/12/2026) — teste de nota longa em vídeo
+
+- **Testado:** vídeo de 7,8 s (478 × 850, aparentemente comprimido) de uma compra do mês, cerca de 80 itens, R$ 1.196,86. Com os quadros mais nítidos (39), o OCR rápido não montou nenhum item; o pesado, em 2 quadros, leu só pedaços do início. QR Code não lido. Causas: resolução baixa e movimento rápido. **Este vídeo não serve; vídeo em resolução original e devagar ainda não foi testado.**
+- **Decidido e registrado:** modo **"nota longa"** no MVP (várias fotos com a câmera dentro do app e botão manual; disparo automático depois; vídeo não adotado) — proposta v1.16 (9.1, P13), arquitetura v0.24 (5.3, A17, F19 com teto inicial de 10 fotos), modelo de dados v0.11 (Q5).
+- **Pendente:** obter, da mesma nota e fora do WhatsApp, 4–5 fotos originais (e, se quiser, um vídeo lento em 1080p/4K) para comparar.
+- **Casos novos a decidir:** despesa paga com **dois cartões** (810,00 + 386,86; hoje há uma fonte por despesa) e linhas **"Desconto:"** entre os itens, formato que o leitor de teste não trata.
+
+## Antes (20/12/2026) — cartões em mais três seções
+
+- **Aprovado e aplicado no site:** "O pulo do gato", "Quem divide com você?" e "Seus dados são seus" em cartões com cenas, com textos mais curtos (página pública v0.29, 3.1). Build, testes e visual conferidos. Sem commit.
+- **Aprovado e aplicado:** efeitos no cartão "Casais" (moedas balançam, etiquetas giram e mostram uma frase; página pública v0.30).
+- **Aprovado e aplicado:** campo de e-mail sem rótulo e foco em brilho amarelo em todos os formulários (o contorno verde foi testado e retirado).
+- **Aprovado e aplicado:** cupom da abertura e imagem de compartilhamento com o exemplo do churrasco (página pública v0.32).
+- **Aprovado e aplicado:** etiquetas do cupom da capa clicáveis, escolhendo quem divide cada item (Você, Pedro, João, Juca), com abertura suave, desmarcados em cinza e o valor de cada um na hora ; "Te devem" no fim do cupom (v0.37); destaque (pulinho de tamanho e anel de luz) nos valores que mudam e possibilidade de desmarcar todos os nomes, pagando sozinho (v0.38).
+- **Aprovado e aplicado:** os 3 passos "Fotografou, marcou, acertou" passaram de desenhos a lápis para cenas no estilo das outras seções, com os celulares redesenhados (v0.39). Os desenhos a lápis ficam em `docs/marca/passos/`.
+- **Aprovado e aplicado:** o chamado final "Chega de fazer conta de cabeça" virou um cartão no padrão do site, com cena de moedas e texto maior que explica que o app está em desenvolvimento (v0.40).
+- **Aprovado e aplicado:** rodapé refeito em faixa verde, com marca, frase, links em coluna e © separado por divisória (v0.41).
+- **Feito:** espaçamento entre seções maior e proporcional à tela, com divisória entre as perguntas frequentes e o chamado final (v0.42).
+- **Feito:** espaçamento interno dos cartões maior (v0.43).
+- **Feito:** mais espaço entre título e texto nos cartões e na abertura (v0.44).
+- **Feito:** respiro vertical das seções fixo em 60 px (v0.45).
+- **Feito:** 5 páginas de grupo e **19 páginas de assunto** (uma por cartão da home, ex.: `/para-quem-e/casais`), com histórias de exemplo, perguntas frequentes (as do assunto mais as do grupo) e cartões da home levando à página do assunto; sitemap atualizado (v0.48). Falta revisar os textos com você (perguntas novas por assunto são minhas).
+- **Descartado:** estilo retrô (anos 60 a 90) nos cartões; o visual atual fica.
+
+## Antes (20/12/2026) — ajustes do site e passos ilustrados
+
+- **Feito no site:** foco do campo e do botão em azul claro com sombra; cupom sem bordas serrilhadas; títulos curtos sem ponto final (página pública v0.25). Build e testes passaram. Sem commit.
+- **Aprovado e aplicado:** seção dos 3 passos com o título "Fotografou, marcou, acertou", ilustrações a lápis só com objetos e a moeda atrás dos números (página pública v0.26, 3.2). Depois, o 3º desenho foi refeito para mostrar a transferência (− 77,70 em vermelho, + 77,70 em verde; v0.27). Os passos passaram para logo após a abertura e a seção do problema virou "Cadê o dinheiro?", em cartões (v0.28); aprovado.
+
+## Antes (19/12/2026) — termos, título do Google e ordem do trabalho
 
 - Rascunho dos **termos de uso** em `docs/termos.md` v0.1, a aprovar.
 - **Título e descrição** das páginas registrados (página pública v0.17, 5.1).
@@ -14,6 +52,9 @@
 - **Aprovados depois:** termos de uso (v1.0); lista de espera no **Cloudflare D1** (S6; privacidade v1.2, página pública v0.18, arquitetura v0.22); marca **leve e bem-humorada** (S11).
 
 - **Identidade visual decidida:** Moeda amiga (verde e amarelo, Baloo 2 + Nunito) com logo de **moeda toda amarela com R$, sem borda** (`docs/marca/logo-moeda.svg`; página pública v0.19, 3.2). Favicon e ícones gerados em `docs/marca/` (v0.22). Imagem de prévia em `docs/marca/og-image.png` (v0.23).
+
+- **Site construído** em `site/` (com aprovação), ainda não publicado: home, privacidade, termos, lista de espera com D1. Testes, tipos, build e teste local de ponta a ponta passaram (página pública v0.24, 5.2; arquitetura v0.23).
+- **Regra do usuário:** nunca fazer commit, a não ser que ele peça claramente.
 
 ## Antes (18/12/2026) — texto "Como funciona"
 
@@ -98,7 +139,7 @@
 
 ---
 
-## Próximo assunto: construir o site (precisa de aprovação)
+## Próximo assunto: revisar o site localmente; depois contas e domínio (`site/README.md`)
 
 Estrutura e decisões em `docs/pagina-publica.md`. Textos da home concluídos. O roteiro abaixo é o levantamento original, já incorporado ao documento.
 
@@ -142,8 +183,8 @@ Estrutura e decisões em `docs/pagina-publica.md`. Textos da home concluídos. O
 
 ## Pendências gerais (em ordem sugerida)
 
-1. Página pública do produto: construção do site, e-mail de contato — `docs/pagina-publica.md`.
+1. Página pública do produto: publicação do site, e-mail de contato — `docs/pagina-publica.md`.
 2. **P5** — 3 fotos novas testadas em 17/12/2026 (conta e 2 comprovantes); faltam cupons fiscais de farmácia, padaria, posto e **uma foto em resolução original** (tirada pela câmera, não reenviada pelo WhatsApp) para testar o QR Code. Incluir **fotos ruins de propósito** (sombra, tremida, longe, escura) para calibrar os limites de qualidade (P11).
 3. Planejamento do MVP (backlog).
 4. Pastas vazias `api/` e `frontend/` do commit inicial: o usuário ainda não decidiu se remove (a arquitetura prevê um único app Next.js + serviço de OCR em Python).
-5. Fazer commit das alterações de 17/12/2026 sobre a conta de restaurante (os documentos anteriores já estão versionados).
+5. Alterações sem commit (o commit é feito só pelo usuário).

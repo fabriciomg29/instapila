@@ -25,7 +25,7 @@ function etiqueta(quem: number[]) {
 export default function Cupom() {
   const [quem, setQuem] = useState<number[][]>(ITENS.map((i) => i.inicial));
   const [aberto, setAberto] = useState<number | null>(null);
-  // Linhas de valor que mudaram na última troca (0 = Te devem) e um contador para reiniciar a onda.
+  // Linhas de valor que mudaram na última troca (0 = Total a receber) e um contador para reiniciar a onda.
   const [onda, setOnda] = useState<{ id: number; linhas: number[] }>({ id: 0, linhas: [] });
 
   // Parte de cada amigo, em centavos. A sobra da divisão fica com quem pagou.
@@ -101,10 +101,10 @@ export default function Cupom() {
         <div className="linha total"><span>TOTAL R$</span><span>278,00</span></div>
         <div className="linha"><span>Pago no seu cartão</span><span>278,00</span></div>
         <div className="acerto" aria-live="polite">
+          <div className="linha total"><span>TOTAL A RECEBER</span><span key={onda.linhas.includes(0) ? onda.id : 0} className={onda.linhas.includes(0) ? 'muda' : undefined}>R$ {reais(teDevem)}</span></div>
           {PESSOAS.slice(1).map((nome, p) => (
-            <div key={nome} className="linha detalhe"><span>{nome} deve</span><span key={onda.linhas.includes(p + 1) ? onda.id : 0} className={onda.linhas.includes(p + 1) ? 'muda' : undefined}>{reais(deve[p + 1])}</span></div>
+            <div key={nome} className="linha detalhe"><span>{nome}</span><span key={onda.linhas.includes(p + 1) ? onda.id : 0} className={onda.linhas.includes(p + 1) ? 'muda' : undefined}>{reais(deve[p + 1])}</span></div>
           ))}
-          <div className="linha deve"><span>Te devem</span><strong key={onda.linhas.includes(0) ? onda.id : 0} className={onda.linhas.includes(0) ? 'muda' : undefined}>R$ {reais(teDevem)}</strong></div>
         </div>
       </div>
     </figure>

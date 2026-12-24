@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import BotaoLista from '../components/BotaoLista';
 import Cupom from '../components/Cupom';
 import ListaForm from '../components/ListaForm';
 import Problemas from '../components/Problemas';
-import { Diferenciais, Grupos, Passos, Privacidade } from '../components/Secoes';
+import { Diferenciais, Grupos, OQueE, Passos, Privacidade } from '../components/Secoes';
 import { ChamadoFinal, Faq, type Pergunta } from '../components/PaginaTopico';
 import { SITE, CONTATO, TITULO, DESCRICAO, metadadosDaPagina } from './site';
 
@@ -47,10 +48,24 @@ export default function Home() {
         <Cupom />
       </section>
 
-      <section className="faixa branca" id="passos">
+      <section className="faixa branca" id="o-que-e">
         <div className="largura">
-          <h2>Fotografou, marcou, acertou</h2>
+          <h2>O que é o InstaPila?</h2>
+          <OQueE />
+        </div>
+      </section>
+
+      <section className="faixa" id="passos">
+        <div className="largura">
+          <h2>Fotografou, Marcou e Acertou</h2>
           <Passos />
+        </div>
+      </section>
+
+      <section className="faixa branca" id="para-quem-e">
+        <div className="largura">
+          <h2>Quem divide com você?</h2>
+          <Grupos />
         </div>
       </section>
 
@@ -68,13 +83,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="faixa" id="para-quem-e">
-        <div className="largura">
-          <h2>Quem divide com você?</h2>
-          <Grupos />
-        </div>
-      </section>
-
       <section className="faixa branca" id="seus-dados">
         <div className="largura">
           <h2>Seus dados são seus</h2>
@@ -85,6 +93,7 @@ export default function Home() {
       <Faq perguntas={PERGUNTAS} />
 
       <ChamadoFinal />
+      <BotaoLista />
     </>
   );
 }

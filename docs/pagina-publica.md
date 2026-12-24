@@ -1,6 +1,6 @@
 # InstaPila — Página pública
 
-> Versão 0.51 · 22/12/2026 · Status: estrutura, textos, hospedagem, tecnologia, analytics, lista de espera e identidade visual definidos (seção 7)
+> Versão 0.56 · 24/12/2026 · Status: estrutura, textos, hospedagem, tecnologia, analytics, lista de espera e identidade visual definidos (seção 7)
 > Complementa a [proposta do sistema](proposta.md) (produto e público) e a [arquitetura](arquitetura.md) (stack, 4.1–4.2).
 
 ---
@@ -36,25 +36,30 @@ Uma página, nesta ordem:
 | # | Seção | Conteúdo |
 |---|---|---|
 | 1 | **Abertura** | Título principal, uma frase com a proposta e o botão **"Entrar na lista de espera"** (ainda não há app para "começar grátis"). Título: **"Dividir despesas sem briga e sem planilha"**. Frase de apoio: **"Fotografe a nota, marque o que é de cada um e acertem no fechamento das contas. Nada é cobrado sem o outro concordar."** |
-| 2 | **Como funciona, em 3 passos** | Fotografe a nota → marque o que é de cada um → confirmem e acertem |
-| 3 | **O problema** | Quem paga a maior parte some no fim do mês; a fatura mistura gastos de todos; os gastos viram valores soltos (proposta, 2) |
-| 4 | **Diferenciais** | Cada item da nota; cortesia visível; nada é cobrado sem o outro concordar; funciona sem internet |
-| 5 | **Para quem é** | Casais em destaque; repúblicas, famílias, pais separados e viagens. Cada um com link para a sua página, quando existir (seção 4) |
-| 6 | **Privacidade** | LGPD, sem venda de dados, fotos apagadas em 90 dias, CPF do cupom não extraído nem salvo (a foto, que pode mostrá-lo, é apagada em 90 dias) |
-| 7 | **Perguntas frequentes** | Com marcação FAQPage |
-| 8 | **Chamado final e rodapé** | Botão da lista de espera; links para privacidade e termos |
+| 2 | **O que é o InstaPila?** | Explicação direta para quem chega sem contexto: o que o app é, um exemplo ("você paga o mercado, marca o que era do Pedro…") e dois cartões, **O que ele faz** (lê a nota, registra quem pagou e de quem era, pede confirmação, mostra o saldo, guarda a cortesia) e **O que ele não faz** (não mexe no dinheiro, não pede acesso ao banco, não decide por você, não é app de orçamento ou investimentos) |
+| 3 | **Como funciona, em 3 passos** | Fotografe a nota → marque o que é de cada um → confirmem e acertem |
+| 4 | **Para quem é** | Casais em destaque; repúblicas, famílias, pais separados e viagens. Cada um com link para a sua página, quando existir (seção 4) |
+| 5 | **O problema** | Quem paga a maior parte some no fim do mês; a fatura mistura gastos de todos; os gastos viram valores soltos (proposta, 2) |
+| 6 | **Diferenciais** | Cada item da nota; cortesia visível; nada é cobrado sem o outro concordar; funciona sem internet |
+| 7 | **Privacidade** | LGPD, sem venda de dados, fotos apagadas em 90 dias, CPF do cupom não extraído nem salvo (a foto, que pode mostrá-lo, é apagada em 90 dias) |
+| 8 | **Perguntas frequentes** | Com marcação FAQPage |
+| 9 | **Chamado final e rodapé** | Botão da lista de espera; links para privacidade e termos |
 
 **Fora por enquanto:** preços (até decidir a cobrança), telas do app (até existirem) e depoimentos (até haver usuários).
+
+**Seção nova (23/12/2026):** "O que é o InstaPila?" entra logo depois da abertura, porque quem chega sem contexto não entendia o que o app faz só pelo título e pelo cupom.
+
+**Ordem (23/12/2026):** "Para quem é" sobe para logo depois dos 3 passos, para o visitante ver cedo se a proposta é para ele; as demais seções seguem na ordem acima. A numeração dos textos aprovados (3.1) é a antiga e não indica a ordem na página.
 
 ### 3.1 Textos aprovados
 
 Os títulos curtos de cada item (em negrito) não levam ponto final.
 
-O cupom da abertura mostra um **churrasco de 4 pessoas**: carne e carvão de todos, cerveja de quem bebe, sorvete só seu; total R$ 278,00, te devem R$ 185,00 no início. Os amigos são fictícios (Pedro, João e Juca, que não bebe). O visitante **toca na etiqueta** de um item e **escolhe quem divide** (Você, Pedro, João, Juca; dá para desmarcar todos, e então você paga sozinho), em botões que abrem e fecham suavemente (desmarcados ficam com texto e borda cinza); o rodapé mostra quanto cada um deve e, por último, o "Te devem", na hora, com um destaque em cada valor que muda (o número dá um pulinho de tamanho e o "Te devem" solta um anel de luz amarelo; sem efeito ao abrir a página nem para quem desativa animações); a sobra dos centavos fica com quem pagou. A imagem de compartilhamento é fixa.
+O cupom da abertura mostra um **churrasco de 4 pessoas**: carne e carvão de todos, cerveja de quem bebe, sorvete só seu; total R$ 278,00, você recebe R$ 185,00 no início. Os amigos são fictícios (Pedro, João e Juca, que não bebe). O visitante **toca na etiqueta** de um item e **escolhe quem divide** (Você, Pedro, João, Juca; dá para desmarcar todos, e então você paga sozinho), em botões que abrem e fecham suavemente (desmarcados ficam com texto e borda cinza); o rodapé tem a linha "TOTAL A RECEBER" (no mesmo formato do "TOTAL R$", sem destaque amarelo), com o nome e o valor de cada amigo logo abaixo, na hora, com um destaque em cada valor que muda (o número dá um pulinho de tamanho; sem efeito ao abrir a página nem para quem desativa animações); a sobra dos centavos fica com quem pagou. A imagem de compartilhamento é fixa.
 
 **2. Como funciona**
 
-> **Fotografou, marcou, acertou**
+> **Fotografou, Marcou e Acertou**
 >
 > 1. **Fotografe a nota**\
 >    O InstaPila lê os itens e os valores para você conferir. Sem nota, dá para lançar à mão.
@@ -109,13 +114,13 @@ Cada item é um cartão com uma cena ilustrativa (quanto você pagou × quanto a
 
 > **Seus dados são seus**
 >
-> - **Não vendemos dados**\
->   Nem para anunciantes.
+> - **Dados protegidos**\
+>   Não vendemos nem repassamos a anunciantes.
 > - **Fotos apagadas em 90 dias**\
 >   Os itens e valores continuam com você.
 > - **CPF não vira registro**\
 >   Não extraímos nem salvamos.
-> - **Feito conforme a LGPD**\
+> - **Seguimos a LGPD**\
 >   Você leva ou apaga quando quiser.
 
 Nas seções 4 a 6, cada item é um cartão com uma cena ilustrativa (não são telas do app). Testado um estilo retrô (anos 60 a 90) nos cartões e **descartado** por ficar chamativo demais.
@@ -158,7 +163,7 @@ Quem desativa animações no aparelho vê só a frase.
 
 **8. Chamado final e rodapé**
 
-O chamado final fica em um cartão no padrão das outras seções (branco, borda Mata, sombra deslocada), com uma cena de moedas amarelas no alto; não é mais uma faixa amarela. O rodapé é uma faixa verde Mata: marca com a frase "Dividir despesas sem briga e sem planilha" à esquerda, links (privacidade, termos e e-mail) em coluna à direita e, depois de uma divisória, o © 2026.
+O chamado final fica numa faixa de **fundo branco** (com divisória fina em cima), com um cartão no padrão das outras seções (branco, borda Mata, sombra deslocada), com uma cena de moedas amarelas no alto; não é mais uma faixa amarela. O rodapé é uma faixa verde Mata: marca com a frase "Dividir despesas sem briga e sem planilha" à esquerda, links (privacidade, termos e e-mail) em coluna à direita e, depois de uma divisória, o © 2026.
 
 Espaçamento: cada seção tem 60 px de respiro vertical em cima e embaixo, em qualquer tela, o título fica a 2,25 rem do conteúdo e o chamado final tem uma divisória fina sobre as perguntas frequentes (mesmo fundo). Os cartões têm 1 rem de margem interna (antes .75 rem) e 1,25 a 1,5 rem entre a cena e o texto. Título e texto ficam mais afastados: 0,6 a 0,7 rem nos cartões e 1,5 rem entre o título da abertura e a frase de apoio.
 
@@ -204,9 +209,24 @@ Imagem de prévia (Open Graph, 1200 × 630): [marca/og-image.png](marca/og-image
 | `/cade-o-dinheiro` (história de Ana e Bruno) | `quem-paga-mais-some`, `fatura-mistura-tudo`, `valor-solto` |
 | `/diferenciais` (comparativo com a planilha) | `item-por-item`, `cortesia`, `nada-cobrado-no-escuro`, `sem-internet` |
 | `/para-quem-e` | `casais`, `republicas`, `familias`, `pais-separados`, `viagens` |
-| `/seus-dados` | `nao-vendemos-dados`, `fotos-apagadas-em-90-dias`, `cpf`, `lgpd` |
+| `/seus-dados` | `nao-vendemos-dados`, `fotos-apagadas-em-90-dias`, `cpf`, `lgpd`, `direitos-e-deveres` (só texto, sem cartão na página do grupo; **rascunho a revisar**: compromissos do InstaPila, direitos e deveres do usuário, regras entre as pessoas do grupo, o que o InstaPila não é; avisa que não vale como contrato) |
+
+**Textos (22/12/2026):** cada grupo e cada assunto ganhou apresentação mais longa (3 a 4 frases) e o corpo dos assuntos passou a ter subtítulos (`h3`). O título de `/como-funciona` é "Fotografe, Marque e Acerte" e o de `/diferenciais`, "O pulo do gato"; na home e no rodapé, a seção dos passos se chama "Fotografou, Marcou e Acertou" (iniciais maiúsculas onde o usuário lê). O título (h1) de `/para-quem-e` é **"Quem pode usar?"** e o de `/para-quem-e/pais-separados`, **"Pais separados"** (menu, rodapé e título do Google não mudaram). Em `/cade-o-dinheiro`, o primeiro assunto passou a se chamar **"Quem paga mais parece que não pagou nada"** (título, h1, descrição e cartão da home).
+
+**Títulos curtos (24/12/2026):** o título (h1) das páginas de assunto não usa ":" nem "InstaPila para…"; de preferência repete o nome do cartão (ex.: "Casais", "Cortesia que aparece", "Fotografe a nota"). Os títulos do Google (`title`) não mudaram.
 
 Cada página precisa de texto de verdade (nenhuma página rasa, seção 1). Para pais separados, a página diz que o InstaPila só organiza o registro dos gastos e não substitui acordo nem decisão judicial.
+
+### 4.1 Comportamento do site (22 e 23/12/2026)
+
+- **Fundos da home** alternam entre verde-claro e branco: abertura (verde-claro), O que é o InstaPila? (branco), passos (verde-claro), Quem divide com você? (branco), Cadê o dinheiro? (verde-claro), O pulo do gato (escuro), Seus dados são seus (branco), perguntas frequentes (verde-claro) e chamado final (branco). Nas páginas de grupo e de assunto o chamado final também é branco; quando a seção anterior é branca, a divisória fina o separa.
+
+- **Cabeçalho fixo** no topo ao rolar. No topo da página é transparente e sem borda; depois de rolar ganha fundo branco translúcido com desfoque (efeito vidro) e sombra suave. O item do menu da página atual fica marcado, com o mesmo estilo do hover. Altura de 63 px, guardada na variável `--cab`; ela alimenta o `scroll-padding-top` (âncoras, foco e volta do navegador não ficam sob o cabeçalho) e a posição da cena que acompanha o texto. **Se o tamanho do cabeçalho mudar, ajustar `--cab`.**
+- **Voltar ao mesmo ponto:** ao clicar em um link para outra página, o endereço atual passa a guardar o `#id` da seção em que a pessoa estava (`passos`, `cade-o-dinheiro`, `pulo-do-gato`, `para-quem-e`, `seus-dados`, `assuntos`, `relacionados`); ao voltar pelo navegador, a página rola direto para essa seção, sem cálculo de posição.
+- **Passo anterior / próximo passo** no fim de cada passo de `/como-funciona` (e "Anterior / Próximo" em `/cade-o-dinheiro`): texto simples, sem borda nem fundo. Não se aplica aos outros grupos, cujos assuntos são independentes.
+- **Botão "Voltar ao topo"** (canto inferior direito), que aparece depois de rolar.
+- **Bolinha da lista de espera (só na home):** quando o botão da abertura sai da tela, aparece aos poucos uma bolinha amarela com um envelope na lateral direita, no centro da tela (no celular, no canto inferior direito, logo acima do botão de voltar ao topo), com anel que pulsa e envelope que balança de leve. Na primeira vez abre um rótulo "Entrar na lista de espera" por 4 s; depois, só com o mouse ou o foco (e fecha ao sair). Leva ao formulário final e foca o campo de e-mail. Depois de aparecer, **fica na tela** (inclusive ao voltar ao topo) e só some quando a pessoa entra na lista. Com "reduzir animações", sem pulso nem balanço.
+- **Cartões "Veja também" e "Continue lendo"** com cenas de mesma altura; o cartão "Quem divide com você?" aparece sem moedas.
 
 | Página | Quando | Observação |
 |---|---|---|

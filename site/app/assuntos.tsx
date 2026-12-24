@@ -54,7 +54,7 @@ export const GRUPOS: Grupo[] = [
     nome: 'Como funciona',
     h1: 'Fotografe, Marque e Acerte',
     apoio: 'O InstaPila transforma a foto de uma nota fiscal em contas divididas. Você fotografa a compra, marca o que é de cada um e a outra pessoa confirma o que é dela. No fim, o saldo mostra quem deve a quem, sem planilha e sem conta de cabeça. Veja, passo a passo, o caminho de uma compra.',
-    meta: ['Como funciona o InstaPila: fotografe, marque e acerte', 'Veja como o InstaPila transforma a foto de uma nota em contas divididas: leitura dos itens, quem paga o quê e acerto com confirmação.'],
+    meta: ['Como funciona o InstaPila: Fotografe, Marque e Acerte', 'Veja como o InstaPila transforma a foto de uma nota em contas divididas: leitura dos itens, quem paga o quê e acerto com confirmação.'],
     perguntas: [
       ['Preciso fotografar a nota na hora?', 'Não é obrigatório, mas ajuda: o papel térmico do cupom desbota com o tempo, e a foto tirada logo depois da compra é lida com mais precisão. Cupons muito longos podem ser fotografados em partes.'],
       ['E se o InstaPila errar a leitura de um item?', 'Antes de lançar, você revisa tudo. As linhas em que a conferência dos valores não fechou aparecem destacadas, e dá para corrigir descrição, quantidade e valor.'],
@@ -66,14 +66,13 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'fotografe-a-nota',
         titulo: 'Fotografe a nota',
-        h1: 'Passo 1: fotografe a nota',
-        apoio: 'Tire a foto do cupom fiscal, da conta do restaurante ou do comprovante da maquininha, e o InstaPila faz o trabalho de digitar. Ele lê cada item, a quantidade e o valor, soma tudo e confere se bate com o total impresso. Se alguma linha não fechar, ela aparece destacada para você corrigir antes de lançar. Funciona até sem internet: a foto fica guardada no celular e segue sozinha quando o sinal voltar.',
+        h1: 'Fotografe a nota',
+        apoio: 'Tire a foto do cupom fiscal, da conta do restaurante ou do comprovante da maquininha, e o InstaPila faz o trabalho de digitar. Ele lê cada item com a quantidade e o valor, soma tudo e confere se bate com o total impresso, e a linha que não fechar aparece destacada para você corrigir antes de lançar. A forma de pagamento já vem sugerida, para a compra cair no mês certo. Funciona até sem internet: a foto fica guardada no celular e segue sozinha quando o sinal voltar.',
         meta: ['Fotografe a nota: como o InstaPila lê o cupom fiscal', 'Fotografe o cupom fiscal, a conta do restaurante ou o comprovante da maquininha, e o InstaPila lê os itens e confere os valores para você revisar.'],
         resumo: 'O InstaPila lê os itens e os valores para você conferir.',
         Cena: CenaLeitura,
         corpo: (
           <>
-            <p>Abra o app, aponte a câmera para o cupom e tire a foto. Você não digita nada: o InstaPila lê os itens, as quantidades e os valores, e confere se a soma bate com o total da nota. Se alguma linha não fechar, ela aparece destacada para você corrigir antes de lançar.</p>
             <h3>Que tipo de nota serve</h3>
             <p>Funciona com o cupom fiscal de supermercado, farmácia, padaria e outras lojas, com a conta do restaurante e com o comprovante da maquininha. A conta do restaurante vale mesmo sem nota fiscal: se a taxa de serviço estiver impressa, ela entra na conta e é dividida na proporção do que cada um consumiu. E, sem nota nenhuma, dá para lançar o gasto à mão, em poucos toques.</p>
             <h3>O que o InstaPila lê</h3>
@@ -100,14 +99,14 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'marque-o-que-e-de-cada-um',
         titulo: 'Marque o que é de cada um',
-        h1: 'Passo 2: marque o que é de cada um',
-        apoio: 'Todo item da nota nasce como seu, porque foi você que pagou. Você só marca o que é de outra pessoa ou o que é dos dois, e o InstaPila calcula a parte de cada um na hora. Quem pagou decide quanto cobrar: pode dividir meio a meio, cobrar só uma parte ou não cobrar nada. O que você deixa de cobrar fica registrado como cortesia, visível para as duas pessoas.',
+        h1: 'Marque o que é de cada um',
+        apoio: 'Todo item da nota nasce como seu, porque foi você que pagou. Você só marca o que é de outra pessoa ou o que é dos dois, e o InstaPila calcula a parte de cada um na hora, inclusive da taxa de serviço, na proporção do que cada um consumiu. Quem pagou decide quanto cobrar: dividir meio a meio, cobrar só uma parte ou não cobrar nada. O que você deixa de cobrar não some: fica registrado como cortesia, visível para as duas pessoas e somado nos relatórios do mês.',
         meta: ['Marque o que é de cada um: dividir a compra item por item', 'Todo item nasce como seu; você marca o que é do outro ou dos dois e decide quanto cobrar. O que não for cobrado fica como cortesia.'],
         resumo: 'Seu, do outro ou dividido. Quem pagou decide quanto cobrar.',
         Cena: CenaMarca,
         corpo: (
           <>
-            <p>Todo item da nota nasce como seu, porque foi você que pagou. Você só marca o que é de outra pessoa ou o que é dos dois. Se a compra inteira é sua, não há nada a marcar e nada a confirmar.</p>
+            <p>Se a compra inteira é sua, não há nada a marcar e nada a confirmar.</p>
             <h3>De quem é cada item</h3>
             <p>Para cada item, você escolhe: é seu, é de uma pessoa, é de várias ou é de todo o grupo. A parte de cada um é calculada na hora, e dá para mudar de ideia quantas vezes quiser antes de lançar. Para compras com muitos itens, marque só as exceções: o resto continua sendo seu.</p>
             <h3>Quanto cobrar de cada um</h3>
@@ -118,7 +117,7 @@ export const GRUPOS: Grupo[] = [
             <p>Quando a divisão não é exata, o centavo que sobra fica com quem pagou. Dividir R$ 10,01 em dois dá R$ 5,00 para quem deve e R$ 5,01 para quem pagou, sem discussão.</p>
             <Historia titulo="Exemplo: o churrasco de sábado">
               <p>Quatro amigos, uma compra de R$ 278,00 no cartão de quem organizou. A picanha, a linguiça e o carvão são de todos. A cerveja é só de quem bebe, e o Juca não bebe. O sorvete é só de quem pagou.</p>
-              <p>Ao marcar cada item, o InstaPila calcula: Pedro deve R$ 71,00, João deve R$ 71,00 e Juca deve R$ 43,00, ou seja, R$ 185,00 no total. Se a cerveja mudar de dono, os valores se ajustam na hora.</p>
+              <p>Ao marcar cada item, o InstaPila calcula: a parte de Pedro é R$ 71,00, a de João é R$ 71,00 e a de Juca é R$ 43,00, ou seja, você recebe R$ 185,00 no total. Se a cerveja mudar de dono, os valores se ajustam na hora.</p>
             </Historia>
           </>
         ),
@@ -130,14 +129,14 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'confirmem-e-acertem',
         titulo: 'Confirmem e acertem',
-        h1: 'Passo 3: confirmem e acertem',
-        apoio: 'Nada é cobrado no escuro: a outra pessoa vê a nota inteira, com os itens dela em destaque, e confirma ou contesta cada um. Só o que ela confirma entra no saldo, que se acumula entre os meses e mostra quem deve a quem. Quem deve registra o pagamento, quem recebe confirma, e no fim do mês os dois fecham as contas com o relatório do que cada um pagou e consumiu.',
+        h1: 'Confirmem e acertem',
+        apoio: 'Nada é cobrado no escuro: a outra pessoa vê a nota inteira, com os itens dela em destaque, e confirma ou contesta cada um. Só o que ela confirma entra no saldo, e um item em disputa fica à parte, sem travar o resto. O saldo se acumula entre os meses e mostra quem deve a quem: quem deve registra o pagamento, total ou parcial, e quem recebe confirma. No fim do mês, os dois fecham as contas com um relatório do que cada um pagou e consumiu.',
         meta: ['Confirmem e acertem: saldo, acerto e fechamento do mês', 'A outra pessoa confirma ou contesta cada item, o saldo acumula entre os meses e o acerto só vale quando quem recebe confirma.'],
         resumo: 'Cada um vê o que é seu, confirma ou contesta, e o saldo mostra quem deve a quem.',
         Cena: CenaAcerto,
         corpo: (
           <>
-            <p>Nada é cobrado no escuro. Só entra no saldo o que a outra pessoa viu e concordou. É por isso que esse passo existe: ele troca a conversa de memória por números que os dois conferiram.</p>
+            <p>Este passo troca a conversa de memória por números que os dois conferiram.</p>
             <h3>Confirmar ou contestar</h3>
             <p>A outra pessoa recebe o aviso, vê a nota inteira, com loja, data e todos os itens, e os itens dela aparecem em destaque. Ela pode confirmar tudo de uma vez ou contestar só os itens de que discorda, com um comentário. Os itens que ela confirma entram no saldo; só o item em disputa fica pendente, e o resto segue normalmente.</p>
             <h3>Se houver discordância</h3>
@@ -187,7 +186,7 @@ export const GRUPOS: Grupo[] = [
         slug: 'quem-paga-mais-some',
         titulo: 'Quem paga mais parece que não pagou nada',
         h1: 'Quem paga mais parece que não pagou nada',
-        apoio: 'Quem passa o cartão o mês todo paga muita coisa pequena: o mercado, a farmácia, a gasolina, o lanche. Cada compra sozinha parece pouco, e ninguém soma de cabeça. No fim do mês, o esforço de quem paga no dia a dia fica invisível, e os dois acabam dizendo “eu paguei quase tudo” sem conseguir provar. Veja por que isso acontece e como a sensação de injustiça nasce sem que ninguém esteja errado.',
+        apoio: 'Quem passa o cartão o mês todo paga muita coisa pequena: o mercado, a farmácia, a gasolina, o lanche. Cada compra sozinha parece pouco, ninguém soma de cabeça, e no fim do mês o esforço de quem paga no dia a dia fica invisível. No InstaPila, cada compra fica registrada com quem pagou e de quem era, desde o cafezinho até o aluguel. O saldo vai se acumulando sozinho, a cortesia também aparece, e a conversa deixa de ser “eu paguei quase tudo” para partir de números que os dois conferiram.',
         meta: ['Quem paga mais parece que não pagou nada: por que o esforço de quem passa o cartão fica invisível', 'Quando só um passa o cartão, o esforço dele fica invisível no fim do mês. Entenda de onde vem a sensação de injustiça e como registrar quem pagou.'],
         resumo: 'Você passa o cartão o mês todo, mas ninguém soma o que saiu do seu bolso.',
         Cena: CenaSumiu,
@@ -215,7 +214,7 @@ export const GRUPOS: Grupo[] = [
         slug: 'fatura-mistura-tudo',
         titulo: 'A fatura mistura tudo',
         h1: 'A fatura do cartão mistura tudo',
-        apoio: 'Na fatura do cartão, cada linha é um valor com o nome de uma loja, não de uma pessoa. O que é seu, o que é do outro e o que é dos dois aparecem misturados na mesma lista, e duas semanas depois ninguém lembra de quem era cada coisa. Separar depois vira trabalho de detetive, cheio de palpites e de motivos para discordar. Veja por que isso acontece e como evitar.',
+        apoio: 'Na fatura do cartão, cada linha é um valor com o nome de uma loja, não de uma pessoa. O que é seu, o que é do outro e o que é dos dois aparecem misturados na mesma lista, e duas semanas depois ninguém lembra de quem era cada coisa. No InstaPila, a separação é feita na hora da compra: você fotografa a nota, marca o que é de cada um e a outra pessoa confirma enquanto ainda se lembra. A compra no crédito entra no mês da fatura do seu cartão, sem trabalho de detetive no fim do mês.',
         meta: ['A fatura do cartão mistura tudo: como separar o que é de cada um', 'Na fatura, cada linha é um valor com o nome de uma loja, não de uma pessoa. Veja por que separar o que é de cada um é tão difícil e como evitar.'],
         resumo: 'O seu, o do outro e o dos dois, tudo na mesma lista.',
         Cena: CenaMistura,
@@ -243,7 +242,7 @@ export const GRUPOS: Grupo[] = [
         slug: 'valor-solto',
         titulo: '“R$ 800” não diz nada',
         h1: '“R$ 800 no mercado” não diz nada',
-        apoio: '“R$ 800 no mercado” cabe em uma frase, mas não diz de quem era cada coisa: a comida da casa, a ração do cachorro, o vinho que só um bebe. Sem os itens, só resta dividir ao meio ou no chute, e a divisão no chute costuma terminar em discussão, mesmo quando todos estavam de boa-fé. Veja o que muda quando a nota é lida item por item e cada um paga só pelo que é seu.',
+        apoio: '“R$ 800 no mercado” cabe em uma frase, mas não diz de quem era cada coisa: a comida da casa, a ração do cachorro, o vinho que só um bebe. Sem os itens, só resta dividir ao meio ou no chute, e a divisão no chute costuma terminar em discussão, mesmo quando todos estavam de boa-fé. No InstaPila, a foto do cupom vira uma lista, produto por produto, com quantidade e valor. Você marca só o que não é seu, cada um paga pelo que consumiu, e dá para ver para onde o dinheiro realmente foi.',
         meta: ['“R$ 800 no mercado” não diz nada: dividir com justiça exige os itens', 'Dividir o total de uma compra no chute costuma terminar em discussão. Veja como saber de quem é cada item de uma compra de mercado.'],
         resumo: 'Sem os itens, não dá para dividir com justiça.',
         Cena: CenaMisterio,
@@ -309,13 +308,12 @@ export const GRUPOS: Grupo[] = [
         slug: 'item-por-item',
         titulo: 'Item por item',
         h1: 'Dividir despesas item por item',
-        apoio: 'A maioria dos apps divide o total da compra, e o total mistura o que é de todos com o que é de uma pessoa só. O InstaPila vai até a linha da nota: cada produto pode ser seu, do outro ou dos dois. Você fotografa, o app lê os itens e você marca só as exceções. No fim, cada um paga apenas pelo que consumiu, sem discussão e sem planilha.',
+        apoio: 'A maioria dos apps divide o total da compra, e o total mistura o que é de todos com o que é de uma pessoa só. O InstaPila vai até a linha da nota: você fotografa o cupom, o app lê cada produto com quantidade e valor, e você marca só as exceções. O vinho que só um bebe fica com quem bebe, a ração fica com o dono do cachorro e o arroz é dividido. A outra pessoa vê a nota inteira, com os itens dela em destaque, e só o que ela confirma entra no saldo.',
         meta: ['Dividir despesas item por item, e não só o total · InstaPila', 'Cada produto da nota pode ser seu, do outro ou dos dois. Veja como dividir item por item faz cada um pagar só pelo que é seu.'],
         resumo: 'Cada produto pode ser de um ou dividido.',
         Cena: CenaItens,
         corpo: (
           <>
-            <p>A maioria dos apps divide o total da compra. O InstaPila vai até a linha da nota: cada produto pode ser seu, do outro ou dos dois.</p>
             <h3>O problema de dividir o total</h3>
             <p>Dividir o total ao meio só é justo quando todo mundo consome igual. Na prática, a ração é de um, o vinho é de outro e o arroz é dos dois. No total, esses itens se misturam, e quem consome menos acaba pagando pelo que não usou.</p>
             <h3>Como funciona na prática</h3>
@@ -337,14 +335,13 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'cortesia',
         titulo: 'Cortesia que aparece',
-        h1: 'Cortesia que aparece: o que você deixou de cobrar fica registrado',
-        apoio: 'Pagar mais do que a sua parte é comum: um presente, uma rodada, um favor. Quase sempre isso fica invisível, e quem pagou vira o único a saber. No InstaPila, se você decide cobrar só uma parte do que seria do outro, o restante vira cortesia. Ela não some: fica registrada, visível para as duas pessoas e nos relatórios do mês.',
+        h1: 'Cortesia que aparece',
+        apoio: 'Pagar mais do que a sua parte é comum: um presente, uma rodada, um favor. Quase sempre isso fica invisível, e quem pagou vira o único a saber. No InstaPila, se você decide cobrar só uma parte do que seria do outro, ou não cobrar nada, o restante vira cortesia. Ela não some: aparece no item, para as duas pessoas, com o valor que custou, o que foi cobrado e o que você assumiu. Nos relatórios do mês, dá para ver quanto cada um colocou além da própria parte, e isso vale sem precisar lembrar ninguém.',
         meta: ['Cortesia que aparece: o valor que você não cobrou fica registrado · InstaPila', 'Se você decide cobrar só uma parte do que seria do outro, o restante vira cortesia: visível para os dois e nos relatórios do mês.'],
         resumo: 'O que você deixou de cobrar fica registrado.',
         Cena: CenaCortesia,
         corpo: (
           <>
-            <p>Pagar mais do que a sua parte é comum e quase sempre fica invisível. No InstaPila, se você decide cobrar só uma parte do que seria do outro, o restante vira cortesia: não some, fica registrado para os dois.</p>
             <h3>Os três valores de um item</h3>
             <p>Cada item tem o valor real (quanto custou), a parte do outro (quanto do consumo era dele) e o valor cobrado (quanto você decidiu cobrar). A diferença entre os dois últimos é a cortesia. Num item de R$ 100,00 que era todo do outro, cobrar R$ 20,00 significa uma cortesia de R$ 80,00.</p>
             <h3>Visível para os dois</h3>
@@ -366,14 +363,13 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'nada-cobrado-no-escuro',
         titulo: 'Nada é cobrado no escuro',
-        h1: 'Nada é cobrado no escuro: só entra no saldo o que a pessoa confirmou',
-        apoio: 'Ninguém é surpreendido com uma cobrança. Quando alguém marca um item como seu, a outra pessoa recebe o aviso, vê a nota inteira com os itens dela em destaque e confirma ou contesta, item por item. Só o que ela concorda entra no saldo. O que está em disputa fica à parte, sem travar o resto, e o histórico de tudo fica guardado para os dois.',
+        h1: 'Nada é cobrado no escuro',
+        apoio: 'Ninguém é surpreendido com uma cobrança. Quando alguém marca um item como seu, você recebe o aviso, vê a nota inteira, com os seus itens em destaque, e confirma ou contesta, item por item. Só o que você concorda entra no saldo, e o que está em disputa fica à parte, sem travar o resto. Se depois de duas rodadas ainda não houver acordo, abre-se uma conversa em que cada um registra a sua proposta, e o item só fecha quando as duas pessoas concordam. O histórico de tudo fica guardado.',
         meta: ['Nada é cobrado no escuro: confirmação item por item · InstaPila', 'Um valor só entra no saldo depois que a pessoa vê e concorda. Ela confirma ou contesta item por item, e só o item contestado fica pendente.'],
         resumo: 'Só entra no saldo depois que a pessoa concorda.',
         Cena: CenaEscuro,
         corpo: (
           <>
-            <p>Um valor só entra no saldo depois que a pessoa vê e concorda. Ela recebe a nota inteira, com os itens dela em destaque, e confirma ou contesta item por item.</p>
             <h3>Confirmar ou contestar</h3>
             <p>A pessoa pode confirmar tudo de uma vez ou contestar só o que não concorda, com um comentário. Os itens confirmados entram no saldo na hora. Só o item contestado fica pendente, e o resto da nota segue normalmente.</p>
             <h3>Quando há discordância</h3>
@@ -395,14 +391,13 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'sem-internet',
         titulo: 'Sem internet?',
-        h1: 'Sem internet? Envie a imagem da nota mesmo assim',
-        apoio: 'Mercado grande, estacionamento, restaurante no interior: nem sempre tem sinal. No InstaPila, fotografar a nota e lançar um gasto à mão funcionam sem internet. A foto fica guardada no próprio celular e é sincronizada sozinha quando a conexão voltar, sem você precisar lembrar. O que depende da outra pessoa, como confirmar e acertar, espera a internet.',
+        h1: 'Sem internet?',
+        apoio: 'Mercado grande, estacionamento, restaurante no interior: nem sempre tem sinal. No InstaPila, fotografar a nota e lançar um gasto à mão funcionam sem internet. Tudo fica guardado no próprio celular, numa fila de envio, e segue quando a conexão voltar: no Android, sozinho; no iPhone, ao abrir o app. A compra mantém a data em que foi feita, e a última versão dos lançamentos continua disponível para consulta. O que depende da outra pessoa, como confirmar e acertar, espera a internet.',
         meta: ['Sem internet? Envie a imagem da nota mesmo assim · InstaPila', 'Fotografe a nota ou lance um gasto sem conexão. Tudo fica guardado no celular e é sincronizado quando a internet voltar.'],
         resumo: 'Envie a imagem da nota mesmo sem internet.',
         Cena: CenaOffline,
         corpo: (
           <>
-            <p>Mercado grande, estacionamento, restaurante no interior: nem sempre tem sinal. Algumas funções do InstaPila continuam funcionando sem internet, e o que você registra não se perde.</p>
             <h3>Como o app guarda a nota</h3>
             <p>Sem conexão, a foto da nota ou o gasto lançado à mão é guardado no próprio celular, numa fila de envio. A tela mostra “nota salva, será enviada quando houver conexão” e quantas notas estão aguardando. A foto só sai do aparelho depois que o servidor confirma o recebimento.</p>
             <h3>Quando a internet volta</h3>
@@ -431,7 +426,7 @@ export const GRUPOS: Grupo[] = [
     slug: 'para-quem-e',
     layout: 'seis',
     nome: 'Para quem é',
-    h1: 'Para quem é o InstaPila',
+    h1: 'Quem pode usar?',
     apoio: 'O InstaPila é para qualquer pessoa que divide despesas com alguém, more junto ou não. Casais, moradores de república, famílias, pais separados e amigos em viagem têm em comum o mesmo problema: um paga, o outro consome, e ninguém lembra de tudo no fim do mês. Veja como o InstaPila ajuda em cinco situações comuns, cada uma com um exemplo do dia a dia.',
     meta: ['Para quem é o InstaPila: casais, repúblicas, famílias e viagens', 'O InstaPila serve a qualquer grupo que divide despesas: casais, repúblicas, famílias, pais separados e amigos em viagem. Veja como funciona em cada caso.'],
     perguntas: [
@@ -444,14 +439,13 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'casais',
         titulo: 'Casais',
-        h1: 'InstaPila para casais: cada um vê o que é de quem',
-        apoio: 'Em casal, quase sempre um passa mais o cartão enquanto o outro cuida de outras contas, e no fim do mês cada um acha que carregou mais peso. Com o InstaPila, os dois veem o que cada um pagou e de quem era cada gasto, inclusive o que foi assumido como cortesia. O acerto vira um número só, que os dois conferiram, sem briga e sem planilha.',
+        h1: 'Casais',
+        apoio: 'Em casal, quase sempre um passa mais o cartão enquanto o outro cuida de outras contas, e no fim do mês cada um acha que carregou mais peso. Com o InstaPila, quem paga fotografa a nota e marca o que é seu, do outro ou dos dois, e a outra pessoa confirma ou contesta a parte dela. O que você decide não cobrar fica registrado como cortesia, à vista dos dois. Com o aluguel e as outras contas fixas entrando todo mês, o acerto vira um número só, que os dois conferiram, sem planilha e sem discussão de memória.',
         meta: ['Dividir despesas em casal: quem pagou e de quem era · InstaPila', 'Como casais dividem despesas sem briga: contas fixas, mercado item por item, jantar sem nota e cortesia registrada. Entre na lista de espera.'],
         resumo: 'Cada um vê o que é de quem, mesmo quando só um passa o cartão.',
         Cena: CenaCasais,
         corpo: (
           <>
-            <p>Em casal, quase sempre um paga mais coisas no cartão enquanto o outro cuida de outras contas. No fim do mês, cada um acha que carregou mais peso.</p>
             <h3>O que muda no dia a dia</h3>
             <p>Cada compra fica registrada com quem pagou e de quem era. Quem passa o cartão deixa de “sumir” na conta, e quem paga o aluguel também aparece. Ninguém precisa lembrar de nada: o saldo mostra, a qualquer momento, quem deve a quem.</p>
             <h3>Contas fixas, mercado e jantares</h3>
@@ -478,14 +472,13 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'republicas',
         titulo: 'Repúblicas',
-        h1: 'InstaPila para repúblicas: o mercado é de todos, o iogurte não',
-        apoio: 'Em república, o mercado é de todos, mas o iogurte de um morador não é do outro. Dividir tudo igual deixa quem consome menos pagando pelo que não usou, e cobrar item por item no grupo do WhatsApp cansa todo mundo. No InstaPila, cada morador marca na foto do cupom o que é só seu, o resto é dividido entre todos, e cada um vê o próprio saldo.',
+        h1: 'Repúblicas',
+        apoio: 'Em república, o mercado é de todos, mas o iogurte de um morador não é do outro. Dividir tudo igual deixa quem consome menos pagando pelo que não usou, e cobrar item por item no grupo do WhatsApp cansa todo mundo. No InstaPila, quem fez a compra fotografa o cupom e o app lê item por item: o que é de um só vai para essa pessoa, e o resto é dividido entre todos. Cada morador vê a nota inteira, confirma ou contesta a sua parte, e nada entra no saldo sem concordância. Com as contas fixas, como aluguel, luz e internet, voltando todo mês, a república sabe quem deve a quem sem planilha, caderno ou cobrança no grupo.',
         meta: ['Dividir as contas da república sem confusão · InstaPila', 'Na república, o mercado é de todos e o iogurte não. Veja como cada morador marca o que é seu e como luz, água e internet entram todo mês.'],
         resumo: 'O mercado é de todos, o iogurte não.',
         Cena: CenaRepublica,
         corpo: (
           <>
-            <p>Em uma república, o mercado é de todos, mas o iogurte da Bia não. Na foto do cupom, cada um marca o que é seu, e o resto é dividido entre todos.</p>
             <h3>O problema do “racha tudo”</h3>
             <p>Dividir tudo igualmente é o jeito mais simples, e também o que mais gera ressentimento. Quem não bebe paga pela cerveja, quem come fora paga pela comida de casa. O InstaPila deixa a exceção ser registrada na hora, sem virar cobrança.</p>
             <h3>Como a compra coletiva funciona</h3>
@@ -509,14 +502,13 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'familias',
         titulo: 'Famílias',
-        h1: 'InstaPila para famílias: as contas da casa divididas',
-        apoio: 'Em casas com pais e filhos adultos, quem ajuda a pagar as contas costuma contribuir em proporções diferentes, e o combinado quase sempre fica só na palavra. No InstaPila, a família registra a divisão de cada conta do jeito que combinou, e ela volta pronta todo mês. Cada um confirma a própria parte, e o que cada um colocou na casa fica visível, sem constrangimento.',
+        h1: 'Famílias',
+        apoio: 'Em casas com pais e filhos adultos, quem ajuda a pagar as contas costuma contribuir em proporções diferentes, e o combinado quase sempre fica só na palavra. No InstaPila, a família registra a divisão de cada conta do jeito que combinou, em partes iguais, por percentual ou proporcional à renda, e ela volta pronta todo mês. As compras da casa entram pela foto da nota, item por item, e cada um confirma a própria parte. O que cada um colocou na casa fica visível, sem constrangimento e sem expor o detalhe da renda de ninguém.',
         meta: ['Dividir as contas da casa entre a família · InstaPila', 'Quando pais e filhos adultos contribuem em proporções diferentes, dá para dividir cada conta do jeito que a família combinou, todo mês.'],
         resumo: 'As contas da casa divididas entre quem ajuda a pagar.',
         Cena: CenaFamilia,
         corpo: (
           <>
-            <p>Em casa com pais e filhos adultos, quem ajuda a pagar as contas costuma contribuir em proporções diferentes. Dá para dividir cada conta do jeito que a família combinou.</p>
             <h3>O combinado vira a regra da conta</h3>
             <p>Luz, água, internet, gás e condomínio são contas que se repetem todo mês. A família define uma vez quanto cada um paga de cada conta, e o InstaPila gera a conta do mês já dividida. Quando o valor varia, como na conta de luz, só falta informar o valor do mês.</p>
             <h3>Proporcional à renda, se vocês preferirem</h3>
@@ -537,14 +529,13 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'pais-separados',
         titulo: 'Pais separados',
-        h1: 'InstaPila para pais separados: os gastos dos filhos registrados para os dois',
-        apoio: 'Depois da separação, os gastos com os filhos continuam, e é comum um pagar e o outro duvidar do valor ou da parte que lhe cabe. O InstaPila deixa cada gasto registrado para os dois, com valor, data e a parte de cada um, sem depender de memória nem de mensagem antiga. O InstaPila só organiza o registro: não substitui acordo entre os pais nem decisão judicial.',
+        h1: 'Pais separados',
+        apoio: 'Depois da separação, os gastos com os filhos continuam, e é comum um pagar e o outro duvidar do valor ou da parte que lhe cabe. No InstaPila, quem paga fotografa a nota ou lança o gasto à mão e marca a parte do outro, que vê os itens e confirma ou contesta, com um comentário. Cada gasto fica registrado para os dois, com valor, data e a parte de cada um, sem depender de memória nem de mensagem antiga. O InstaPila só organiza o registro: não substitui acordo entre os pais nem decisão judicial.',
         meta: ['Dividir as despesas dos filhos entre pais separados · InstaPila', 'Pais separados podem registrar cada gasto com os filhos, com valor, data e a parte de cada um, e confirmar ou contestar no app. Não substitui acordo nem decisão judicial.'],
         resumo: 'Cada gasto com os filhos registrado para os dois.',
         Cena: CenaPais,
         corpo: (
           <>
-            <p>Depois da separação, os gastos com os filhos continuam. O InstaPila deixa cada gasto registrado para os dois, com o valor, a data e a parte de cada um, sem depender de memória nem de mensagem antiga.</p>
             <h3>Cada gasto à vista dos dois</h3>
             <p>Escola, saúde, uniforme, atividades, roupas. Quem paga lança o gasto, fotografando a nota ou à mão, e marca a parte do outro. O outro recebe o aviso, vê os itens e confirma ou contesta, e só o que ele confirma entra no saldo.</p>
             <h3>Discordar sem brigar</h3>
@@ -566,14 +557,13 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'viagens',
         titulo: 'Viagens',
-        h1: 'InstaPila para viagens: um grupo só para a viagem',
-        apoio: 'Em viagem com amigos, todo mundo paga alguma coisa: a casa, o mercado, o combustível, o jantar. No fim, ninguém sabe quanto gastou nem quanto deve. No InstaPila, a viagem ganha um grupo só dela, com saldo próprio e separado do resto da sua vida financeira. Cada um fotografa o que paga, e o saldo mostra quanto cada um deve ou tem a receber.',
+        h1: 'Viagens',
+        apoio: 'Em viagem com amigos, todo mundo paga alguma coisa: a casa, o mercado, o combustível, o jantar. No fim, ninguém sabe quanto gastou nem quanto deve. No InstaPila, a viagem ganha um grupo só dela, com saldo próprio e separado do resto da sua vida financeira. Cada um fotografa o que paga e marca quem participou de cada item, assim quem não bebeu não paga a cerveja. Cada pessoa confirma a própria parte, e na volta o saldo já mostra quanto cada um deve ou tem a receber.',
         meta: ['Dividir os gastos da viagem entre amigos · InstaPila', 'Um grupo só para a viagem mantém o aluguel da casa, o mercado e o combustível separados do resto. Cada um vê quanto deve ou tem a receber.'],
         resumo: 'Um grupo só para a viagem, separado do resto.',
         Cena: CenaViagem,
         corpo: (
           <>
-            <p>Em viagem com amigos, todo mundo paga alguma coisa: o aluguel da casa, o mercado, o combustível, o jantar. Um grupo só para a viagem mantém tudo separado do resto.</p>
             <h3>Um grupo para cada viagem</h3>
             <p>Você cria um grupo para a viagem e convida os amigos por um link. Cada grupo tem o próprio saldo e o próprio fechamento, então os gastos da viagem não se misturam com os do seu casal ou da sua república.</p>
             <h3>Cada um registra o que paga</h3>
@@ -622,15 +612,14 @@ export const GRUPOS: Grupo[] = [
     itens: [
       {
         slug: 'nao-vendemos-dados',
-        titulo: 'Não vendemos dados',
-        h1: 'Não vendemos dados',
-        apoio: 'O InstaPila não vende seus dados nem os repassa a anunciantes. O que você registra serve para uma coisa só: dividir as despesas do seu grupo. Dentro do grupo, cada pessoa vê apenas o que precisa para dividir as contas. Cartões e outras fontes de pagamento são de cada pessoa, e o detalhe da renda é privado, mesmo para quem divide despesas com você.',
-        meta: ['Não vendemos dados: o que o grupo vê e o que é privado · InstaPila', 'O InstaPila não vende nem repassa dados a anunciantes. Cartões e renda são de cada pessoa; o grupo vê só o que precisa para dividir as despesas.'],
-        resumo: 'Nem para anunciantes.',
+        titulo: 'Dados protegidos',
+        h1: 'Dados protegidos',
+        apoio: 'O InstaPila não vende seus dados nem os repassa a anunciantes. O que você registra serve para uma coisa só: dividir as despesas do seu grupo. Dentro do grupo, cada pessoa vê apenas o que precisa para dividir as contas, e o que é de um grupo não aparece em outro. Cartões e outras fontes de pagamento são de cada pessoa, o detalhe da renda é privado, mesmo para quem divide despesas com você, e os seus gastos pessoais ficam num espaço só seu.',
+        meta: ['Dados protegidos: o que o grupo vê e o que é privado · InstaPila', 'O InstaPila não vende nem repassa dados a anunciantes. Cartões e renda são de cada pessoa; o grupo vê só o que precisa para dividir as despesas.'],
+        resumo: 'Não vendemos nem repassamos a anunciantes.',
         Cena: CenaVenda,
         corpo: (
           <>
-            <p>O InstaPila não vende seus dados nem os repassa a anunciantes. O que você registra serve para uma coisa só: dividir as despesas do seu grupo.</p>
             <h3>O que o grupo vê</h3>
             <p>Dentro do grupo, cada pessoa vê o que precisa: os itens e os valores das despesas compartilhadas, e quem pagou. Despesas de um grupo não aparecem em outro, e cada pessoa tem também um espaço pessoal só dela.</p>
             <h3>O que é só seu</h3>
@@ -649,9 +638,9 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'fotos-apagadas-em-90-dias',
         titulo: 'Fotos apagadas em 90 dias',
-        h1: 'Fotos das notas apagadas em 90 dias',
-        apoio: 'A foto da nota é o dado mais sensível que o InstaPila recebe, porque o cupom pode mostrar o seu CPF. Por isso ela fica guardada por no máximo 90 dias e depois é apagada automaticamente. Os itens e os valores que você revisou continuam no seu histórico, porque são eles que sustentam o saldo e os relatórios. Só a foto vai embora.',
-        meta: ['Fotos das notas apagadas em 90 dias · InstaPila', 'A foto da nota fica guardada por até 90 dias e depois é apagada automaticamente. Os itens e os valores que você revisou continuam no seu histórico.'],
+        h1: 'Fotos apagadas em 90 dias',
+        apoio: 'A foto da nota é o dado mais sensível que o InstaPila recebe, porque o cupom pode mostrar o seu CPF. Por isso ela fica guardada por no máximo 90 dias, para o caso de ser preciso ler a nota de novo, e depois é apagada automaticamente. As fotos também ficam fora das cópias de segurança. Os itens e os valores que você revisou continuam no seu histórico, porque são eles que sustentam o saldo e os relatórios. Só a foto vai embora.',
+        meta: ['Fotos apagadas em 90 dias · InstaPila', 'A foto da nota fica guardada por até 90 dias e depois é apagada automaticamente. Os itens e os valores que você revisou continuam no seu histórico.'],
         resumo: 'Os itens e valores continuam com você.',
         Cena: CenaPrazo,
         corpo: (
@@ -675,14 +664,13 @@ export const GRUPOS: Grupo[] = [
       {
         slug: 'cpf',
         titulo: 'CPF não vira registro',
-        h1: 'O CPF do cupom não vira registro',
-        apoio: 'O cupom fiscal costuma trazer o CPF de quem comprou e parte do número do cartão. O InstaPila lê os itens, os valores, a loja e a forma de pagamento, e descarta o resto: o CPF não é extraído nem salvo, e do cartão guardamos só os quatro últimos dígitos. O texto bruto da leitura também não é guardado, e a foto, que pode mostrar o CPF, é apagada em até 90 dias.',
+        h1: 'CPF não vira registro',
+        apoio: 'O cupom fiscal costuma trazer o CPF de quem comprou e parte do número do cartão. O InstaPila lê os itens, os valores, a loja e a forma de pagamento, e descarta o resto: o CPF não é extraído nem salvo, e do cartão guardamos só os quatro últimos dígitos, que servem para sugerir com o que a compra foi paga. O texto bruto da leitura também não é guardado. A foto, que pode mostrar o CPF, fica fora das cópias de segurança e é apagada em até 90 dias.',
         meta: ['O CPF do cupom fiscal não vira registro · InstaPila', 'O cupom traz o CPF de quem comprou e parte do número do cartão. O InstaPila não extrai nem salva o CPF e guarda só os quatro últimos dígitos do cartão.'],
         resumo: 'Não extraímos nem salvamos.',
         Cena: CenaCpf,
         corpo: (
           <>
-            <p>O cupom fiscal costuma trazer o CPF de quem comprou e parte do número do cartão. O InstaPila lê os itens, os valores, a loja e a forma de pagamento, e descarta o resto.</p>
             <h3>O que fica e o que não fica</h3>
             <ul>
               <li>O CPF não é extraído nem salvo</li>
@@ -703,10 +691,10 @@ export const GRUPOS: Grupo[] = [
       },
       {
         slug: 'lgpd',
-        titulo: 'Feito conforme a LGPD',
-        h1: 'Feito conforme a LGPD',
-        apoio: 'A Lei Geral de Proteção de Dados dá a você controle sobre o que registra. No InstaPila, você pode pedir uma cópia de tudo em que aparece, em todos os grupos de que participou, e apagar sua conta quando quiser. Ao sair, seu nome, e-mail e foto são anonimizados e a sua renda é apagada. O histórico das despesas que você dividiu continua para as outras pessoas, porque também é dado delas.',
-        meta: ['Feito conforme a LGPD: leve ou apague seus dados · InstaPila', 'Você pode pedir uma cópia dos seus dados e apagar a conta quando quiser. Ao sair, seu nome, e-mail e foto são anonimizados e a renda é apagada.'],
+        titulo: 'Seguimos a LGPD',
+        h1: 'Seguimos a LGPD',
+        apoio: 'A Lei Geral de Proteção de Dados dá a você controle sobre o que registra. No InstaPila, você pode pedir uma cópia de tudo em que aparece, em todos os grupos de que participou: despesas, partes, acertos, fontes de pagamento e renda. Também pode apagar sua conta quando quiser. Ao sair, seu nome, e-mail e foto são anonimizados e a sua renda é apagada. O histórico das despesas que você dividiu continua para as outras pessoas, porque também é dado delas.',
+        meta: ['Seguimos a LGPD: leve ou apague seus dados · InstaPila', 'Você pode pedir uma cópia dos seus dados e apagar a conta quando quiser. Ao sair, seu nome, e-mail e foto são anonimizados e a renda é apagada.'],
         resumo: 'Você leva ou apaga quando quiser.',
         Cena: CenaLgpd,
         corpo: (
@@ -733,7 +721,7 @@ export const GRUPOS: Grupo[] = [
         slug: 'direitos-e-deveres',
         semCartao: true,
         titulo: 'Direitos e deveres',
-        h1: 'Direitos e deveres: o que cada lado se compromete a fazer',
+        h1: 'Direitos e deveres',
         apoio: 'Dividir despesas com alguém envolve confiança, e confiança funciona melhor com regras claras. Esta página reúne, em linguagem simples, o que o InstaPila se compromete a fazer com os seus dados, o que você pode exigir dele, o que esperamos de você e o que vale entre as pessoas de um mesmo grupo. É um resumo do que está previsto: os termos de uso e a política de privacidade do app, quando ele abrir, serão o texto completo.',
         meta: ['Direitos e deveres: o que o InstaPila e você se comprometem a fazer · InstaPila', 'O que o InstaPila se compromete a fazer com os seus dados, quais são os seus direitos e deveres e como as pessoas de um mesmo grupo devem se tratar ao dividir despesas.'],
         resumo: 'O que o InstaPila, você e o seu grupo se comprometem a fazer.',

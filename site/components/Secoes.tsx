@@ -107,8 +107,8 @@ export function Privacidade() {
       <li>
         <CenaVenda />
         <div className="dito">
-          <h3><a className="cartao-link" href="/seus-dados/nao-vendemos-dados">Não vendemos dados</a></h3>
-          <p>Nem para anunciantes.</p>
+          <h3><a className="cartao-link" href="/seus-dados/nao-vendemos-dados">Dados protegidos</a></h3>
+          <p>Não vendemos nem repassamos a anunciantes.</p>
         </div>
       </li>
       <li>
@@ -128,7 +128,7 @@ export function Privacidade() {
       <li>
         <CenaLgpd />
         <div className="dito">
-          <h3><a className="cartao-link" href="/seus-dados/lgpd">Feito conforme a LGPD</a></h3>
+          <h3><a className="cartao-link" href="/seus-dados/lgpd">Seguimos a LGPD</a></h3>
           <p>Você leva ou apaga quando quiser.</p>
         </div>
       </li>
@@ -162,5 +162,43 @@ export function Passos() {
         </div>
       </li>
     </ol>
+  );
+}
+
+const FAZ = [
+  'Lê a foto da nota e monta a lista de itens, com os valores.',
+  'Registra quem pagou e de quem era cada item.',
+  'Pede a confirmação da outra pessoa antes de cobrar qualquer valor.',
+  'Mostra o saldo entre vocês e registra os acertos.',
+  'Guarda o que você deixou de cobrar, como cortesia.',
+];
+const NAO_FAZ = [
+  'Não mexe no seu dinheiro: o acerto é um registro, o Pix você faz no seu banco.',
+  'Não pede acesso à sua conta bancária.',
+  'Não decide por você: quem pagou escolhe o que cobrar.',
+  'Não é um app de orçamento nem de investimentos.',
+];
+
+/** Explicação direta do que o app é, para quem chega ao site sem contexto. */
+export function OQueE() {
+  return (
+    <>
+      <p className="explica">
+        É um app para quem divide despesas. Ele guarda, item por item, <strong>quem pagou</strong> e <strong>de quem era</strong> cada coisa, para ninguém precisar lembrar de cabeça nem refazer conta em planilha. No fim, mostra o saldo entre vocês e registra o acerto.
+      </p>
+      <p className="explica exemplo">
+        <strong>Na prática:</strong> você paga o mercado inteiro no seu cartão e fotografa a nota. Marca o que era do Pedro, e o InstaPila calcula a parte dele. O Pedro vê, concorda (ou contesta) e só então o valor entra no saldo.
+      </p>
+      <div className="faz-nao-faz">
+        <div className="cartao-cena">
+          <h3>O que ele faz</h3>
+          <ul className="marcas sim">{FAZ.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+        <div className="cartao-cena">
+          <h3>O que ele não faz</h3>
+          <ul className="marcas nao">{NAO_FAZ.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+      </div>
+    </>
   );
 }

@@ -12,13 +12,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, form button:f
 form button:focus-visible { box-shadow: 0 0 0 4px #F5B800, 0 6px 14px rgba(150,110,0,.28); }
 .largura { width: 100%; max-width: 68rem; margin-inline: auto; padding-inline: 1.25rem; }
 .largura.estreita { max-width: 44rem; }
-:root { --cab: 5.25rem; } /* altura do cabeçalho fixo: logo (44 px) + 1,25 rem de margem em cima e embaixo */
+:root { --cab: 3.95rem; } /* altura do cabeçalho fixo: logo (44 px) + .6 rem de margem em cima e embaixo */
 html { scroll-padding-top: var(--cab); } /* âncoras, foco por teclado e scrollIntoView não ficam sob o cabeçalho */
 .cabecalho { position: sticky; top: 0; z-index: 40; }
 /* O vidro fica num pseudo-elemento: um filtro no próprio cabeçalho prenderia o painel do menu (position: fixed) dentro dele. */
 .cabecalho::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 6px 18px rgba(15,77,49,.08); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
 .cabecalho.rolou::before { opacity: 1; }
-.topo { padding-block: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 2rem; }
+.topo { padding-block: .6rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 2rem; }
 .menu { display: flex; align-items: center; gap: .3rem 1.5rem; margin-left: auto; }
 .menu a { color: var(--mata); font: 700 1rem/1.3 var(--fonte-texto), sans-serif; text-decoration: none; padding-block: .25rem; border-bottom: 2px solid transparent; }
 .menu a:focus-visible { border-bottom-color: var(--moeda); }
@@ -113,7 +113,6 @@ html { scroll-padding-top: var(--cab); } /* âncoras, foco por teclado e scrollI
 .convite { font-family: var(--fonte-texto), sans-serif; font-weight: 700; color: var(--mata); }
 .total { font-weight: 700; font-size: 1.05rem; }
 .acerto { margin-top: .6rem; padding-top: .5rem; border-top: 2px dashed #9AAFA3; }
-.deve { margin-top: .6rem; padding-top: .7rem; border-top: 2px dashed #9AAFA3; font: 800 1.05rem var(--fonte-titulo), sans-serif; color: var(--mata); }
 .muda { display: inline-block; border-radius: .4rem; }
 @media (prefers-reduced-motion: no-preference) {
   span.muda { animation: destaque .9s ease-out; }
@@ -121,7 +120,6 @@ html { scroll-padding-top: var(--cab); } /* âncoras, foco por teclado e scrollI
 }
 @keyframes destaque { 0% { transform: scale(1); } 25% { transform: scale(1.3); font-weight: 700; color: var(--mata); } 100% { transform: scale(1); } }
 @keyframes destaque-pilula { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,203,46,.9); } 25% { transform: scale(1.18); } 100% { transform: scale(1); box-shadow: 0 0 0 14px rgba(255,203,46,0); } }
-.deve strong { background: var(--moeda); border-radius: 999px; padding: 0 .75rem; white-space: nowrap; }
 
 .faixa { padding-block: 60px; }
 .faixa.separada { border-top: 1px solid #BFDCCB; }
@@ -296,8 +294,12 @@ html { scroll-padding-top: var(--cab); } /* âncoras, foco por teclado e scrollI
 }
 
 details { border-bottom: 1px solid #BFDCCB; }
-summary { cursor: pointer; padding-block: 1rem; font-weight: 700; }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; padding-block: 1rem; font-weight: 700; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: .55rem; height: .55rem; margin-right: .25rem; border: solid var(--mata); border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); transition: transform .25s ease; }
+details[open] summary::after { transform: translateY(25%) rotate(225deg); }
 details p { padding-bottom: 1rem; }
+@media (prefers-reduced-motion: reduce) { summary::after { transition: none; } }
 
 .documento { padding-block: 1rem 3.5rem; }
 .documento h1 { margin-bottom: 1rem; }
@@ -352,6 +354,7 @@ th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border: 1
 .topico-texto ul { padding-left: 1.25rem; }
 .topico-texto li { margin-bottom: .3rem; }
 .topico-texto > h3 { font-size: 1.3rem; margin: 1.5rem 0 .5rem; }
+.topico-texto > h3:first-of-type { margin-top: 0; }
 .topico h2 { margin-bottom: 1.25rem; }
 .cartao-cena { background: #fff; border: 2px solid var(--mata); border-radius: 1.5rem; padding: 1rem; box-shadow: 6px 6px 0 var(--mata); }
 .cartao-cena .cena { height: 15rem; }
@@ -395,3 +398,36 @@ th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border: 1
 .passo-nav .proximo { margin-left: auto; text-align: right; }
 @media (hover: hover) { .passo-nav a:hover span { text-decoration-color: var(--mata); } }
 .passo-nav a:focus-visible span { text-decoration-color: var(--mata); }
+
+/* Bolinha da lista de espera na lateral direita, no centro da tela (só na home): aparece aos poucos, pulsa e mostra o rótulo ao aparecer e ao passar o mouse */
+.lista-flutuante { position: fixed; right: calc(.75rem + env(safe-area-inset-right, 0px)); top: 50%; margin-top: -1.75rem; z-index: 45; display: flex; align-items: center; height: 3.5rem; padding: 0; border: 2px solid var(--mata); border-radius: 999px; background: var(--moeda); color: var(--mata); font: 700 1.05rem var(--fonte-titulo), sans-serif; white-space: nowrap; cursor: pointer; box-shadow: 4px 4px 0 var(--mata); -webkit-tap-highlight-color: transparent; opacity: 0; visibility: hidden; pointer-events: none; }
+.lista-flutuante.visivel { opacity: 1; visibility: visible; pointer-events: auto; }
+.lista-flutuante .icone { flex: none; width: calc(3.5rem - 4px); height: calc(3.5rem - 4px); display: grid; place-items: center; }
+.lista-flutuante .rotulo { max-width: 0; overflow: hidden; opacity: 0; }
+.lista-flutuante.aberto .rotulo, .lista-flutuante:focus-visible .rotulo { max-width: 16rem; opacity: 1; padding-left: 1.25rem; }
+@media (hover: hover) { .lista-flutuante:hover .rotulo { max-width: 16rem; opacity: 1; padding-left: 1.25rem; } .lista-flutuante:hover { background: #F5B800; } }
+.lista-flutuante:focus-visible, .lista-flutuante:active { background: #F5B800; }
+.lista-flutuante::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .lista-flutuante { transition: opacity .5s ease, visibility .5s, background-color .3s ease; }
+  .lista-flutuante .rotulo { transition: max-width .5s ease, opacity .4s ease, padding .5s ease; }
+  .lista-flutuante.visivel:not(.aberto):not(:hover)::after { animation: pulso 2.2s ease-out infinite; }
+  .lista-flutuante.visivel .icone svg { animation: balanco 4s ease-in-out infinite; transform-origin: 50% 80%; }
+  @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(255,203,46,.9); } 70%, 100% { box-shadow: 0 0 0 1.1rem rgba(255,203,46,0); } }
+  @keyframes balanco { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 90% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
+}
+/* No celular, a bolinha fica logo acima do botão de voltar ao topo (canto inferior direito) */
+@media (max-width: 56rem) { .lista-flutuante { top: auto; margin-top: 0; right: calc(1rem + env(safe-area-inset-right, 0px)); bottom: calc(1.25rem + 3rem + .9rem + env(safe-area-inset-bottom, 0px)); } }
+
+/* "O que é o InstaPila?" */
+.explica { font-size: 1.2rem; margin: 0 0 1rem; }
+.explica.exemplo { margin-bottom: 2rem; }
+.faz-nao-faz { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+@media (min-width: 48rem) { .faz-nao-faz { grid-template-columns: 1fr 1fr; gap: 2rem; } }
+.faz-nao-faz .cartao-cena { padding: 1.5rem 1.5rem 1.25rem; }
+.faz-nao-faz h3 { margin: 0 0 .9rem; }
+.marcas { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
+.marcas li { position: relative; padding-left: 2rem; }
+.marcas li::before { position: absolute; left: 0; top: .1rem; width: 1.35rem; height: 1.35rem; border-radius: 50%; display: grid; place-items: center; font: 800 .85rem/1 var(--fonte-titulo), sans-serif; }
+.marcas.sim li::before { content: "✓"; background: var(--folha); color: #fff; }
+.marcas.nao li::before { content: "✕"; background: #F4D9D4; color: #A3362B; }

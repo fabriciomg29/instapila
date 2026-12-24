@@ -5,7 +5,7 @@ import { SITE } from '../app/site';
 export type Pergunta = [string, string];
 
 export const PAGINAS = [
-  { href: '/como-funciona', titulo: 'Fotografou, marcou, acertou', texto: 'O caminho de uma compra, da foto da nota ao acerto das contas.' },
+  { href: '/como-funciona', titulo: 'Fotografou, Marcou e Acertou', texto: 'O caminho de uma compra, da foto da nota ao acerto das contas.' },
   { href: '/cade-o-dinheiro', titulo: 'Cadê o dinheiro?', texto: 'Por que quem paga mais parece não pagar nada.' },
   { href: '/diferenciais', titulo: 'O pulo do gato', texto: 'O que o InstaPila faz de diferente de uma planilha.' },
   { href: '/para-quem-e', titulo: 'Quem divide com você?', texto: 'Casais, repúblicas, famílias, pais separados e viagens.' },
@@ -95,7 +95,7 @@ export function Faq({ perguntas, fundo }: { perguntas: Pergunta[]; fundo?: 'bran
 
 export function ChamadoFinal() {
   return (
-    <section className="faixa separada" id="lista">
+    <section className="faixa branca separada" id="lista">
       <div className="largura estreita">
         <div className="cartao-final">
           <div className="cena cta" aria-hidden="true">

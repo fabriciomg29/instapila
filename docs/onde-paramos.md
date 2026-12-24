@@ -1,10 +1,27 @@
 # Onde paramos
 
-> Atualizado em 22/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
+> Atualizado em 24/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
 
 ---
 
-## Última tarefa (22/12/2026) — links na mesma aba
+## 24/12/2026 — títulos e perguntas frequentes
+
+- **Feito:** frases de abertura encorpadas em `republicas` e nas outras 18 páginas de assunto (menos "Direitos e deveres"), com mais detalhe de como o InstaPila resolve cada caso. A revisar na leitura. Sem commit.
+
+- **Feito:** em `/para-quem-e/republicas`, saiu o primeiro parágrafo depois do botão, que repetia a abertura. Depois, o mesmo em outras 13 páginas (passos, diferenciais, casais, famílias, pais separados, viagens, não vendemos dados e CPF); nos passos 2 e 3 ficou só a frase com informação nova. Sem commit.
+
+- **Feito:** 10 títulos (h1) das páginas de assunto encurtados, sem ":", iguais ao nome do cartão (passos, cortesia, nada no escuro, sem internet, casais, repúblicas, famílias, viagens). Os títulos do Google não mudaram.
+
+- **Feito:** nas perguntas frequentes, a seta preenchida à esquerda virou uma seta de traço, à direita e alinhada à pergunta, que gira ao abrir (`site/app/globals.css`). Falta conferir no navegador.
+
+- **Feito:** o título (h1) de `/seus-dados/cpf` passou de "O CPF do cupom não vira registro" para "CPF não vira registro"; o de `/seus-dados/direitos-e-deveres`, para "Direitos e deveres". Sem commit. O próximo assunto e as pendências continuam os de baixo.
+
+## Última tarefa (22 e 23/12/2026) — ajustes do site
+
+- **Feito:** cabeçalho fixo com efeito vidro e menu da página atual marcado; volta ao mesmo ponto pelo `#id` da seção; passo anterior/próximo; textos longos com subtítulos em `/como-funciona`, `/cade-o-dinheiro`, `/diferenciais`, `/para-quem-e` e `/seus-dados`; novo título "Quem paga mais parece que não pagou nada"; nova página `/seus-dados/direitos-e-deveres`; cálculos ligados à altura do cabeçalho revistos (`--cab`, 63 px); bolinha da lista de espera na lateral da home. "Quem divide com você?" subiu para logo depois dos 3 passos na home. Nova seção "O que é o InstaPila?" (o que o app faz e não faz) logo depois da abertura. Títulos ajustados ("Quem pode usar?", "Pais separados", "Fotografou, Marcou e Acertou"); cupom da abertura com "TOTAL A RECEBER" e os nomes abaixo; bolinha da lista de espera fixa depois de aparecer (no celular, acima do botão de topo); fundos da home realternados e chamado final em branco. Registrado em página pública v0.55 (3, 4 e 4.1). Tipos passaram. Sem commit.
+- **Pendente:** revisar o texto de "Direitos e deveres" (linguagem de promessa; os termos e a política do app virão antes de abrir); testar em celular de verdade (painel lateral com cabeçalho fixo, bolinha, volta pelo `#id`); `contato@instapila.com.br` ainda não existe.
+
+## Antes (22/12/2026) — links na mesma aba
 
 - **Feito:** regra revertida: todos os links do site abrem na mesma aba (página pública v0.50, 4). Tipos passaram. Sem commit.
 
@@ -26,7 +43,7 @@
 - **Aprovado e aplicado:** efeitos no cartão "Casais" (moedas balançam, etiquetas giram e mostram uma frase; página pública v0.30).
 - **Aprovado e aplicado:** campo de e-mail sem rótulo e foco em brilho amarelo em todos os formulários (o contorno verde foi testado e retirado).
 - **Aprovado e aplicado:** cupom da abertura e imagem de compartilhamento com o exemplo do churrasco (página pública v0.32).
-- **Aprovado e aplicado:** etiquetas do cupom da capa clicáveis, escolhendo quem divide cada item (Você, Pedro, João, Juca), com abertura suave, desmarcados em cinza e o valor de cada um na hora ; "Te devem" no fim do cupom (v0.37); destaque (pulinho de tamanho e anel de luz) nos valores que mudam e possibilidade de desmarcar todos os nomes, pagando sozinho (v0.38).
+- **Aprovado e aplicado:** etiquetas do cupom da capa clicáveis, escolhendo quem divide cada item (Você, Pedro, João, Juca), com abertura suave, desmarcados em cinza e o valor de cada um na hora ; "TOTAL A RECEBER" com a soma, e os nomes abaixo (antes "Te devem") (v0.37); destaque (pulinho de tamanho e anel de luz) nos valores que mudam e possibilidade de desmarcar todos os nomes, pagando sozinho (v0.38).
 - **Aprovado e aplicado:** os 3 passos "Fotografou, marcou, acertou" passaram de desenhos a lápis para cenas no estilo das outras seções, com os celulares redesenhados (v0.39). Os desenhos a lápis ficam em `docs/marca/passos/`.
 - **Aprovado e aplicado:** o chamado final "Chega de fazer conta de cabeça" virou um cartão no padrão do site, com cena de moedas e texto maior que explica que o app está em desenvolvimento (v0.40).
 - **Aprovado e aplicado:** rodapé refeito em faixa verde, com marca, frase, links em coluna e © separado por divisória (v0.41).

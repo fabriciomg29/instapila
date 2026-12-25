@@ -1,18 +1,8 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 export default function ListaForm({ id }: { id: string }) {
   const [estado, setEstado] = useState<'livre' | 'enviando' | 'ok' | 'email' | 'erro'>('livre');
-
-  const cartao = useRef<HTMLDivElement>(null);
-
-  // Depois de enviar, leva o cartão para o meio da tela. A espera é para o teclado do celular fechar.
-  useEffect(() => {
-    if (estado !== 'ok') return;
-    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    const t = window.setTimeout(() => cartao.current?.scrollIntoView({ behavior, block: 'center' }), 500);
-    return () => window.clearTimeout(t);
-  }, [estado]);
 
   async function enviar(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -30,28 +20,15 @@ export default function ListaForm({ id }: { id: string }) {
     }
   }
 
-  if (estado === 'ok') {
-    return (
-      <div className="sucesso" role="status" ref={cartao}>
-        <span className="sucesso-moeda" aria-hidden="true">✓</span>
-        <div>
-          <p className="sucesso-titulo">Pronto, você está na lista!</p>
-          <p>Avisamos por e-mail quando o InstaPila abrir.</p>
-        </div>
-        <div className="sucesso-acoes">
-          <a className="botao" href="/#o-que-e">Conhecer o InstaPila</a>
-          <a href="/">Voltar ao início</a>
-        </div>
-      </div>
-    );
-  }
+  const enviado = estado === 'ok';
 
   return (
     <form className="lista" action="/api/lista" method="post" onSubmit={enviar}>
       <div className="lista-linha">
-        <input id={id} name="email" type="email" required maxLength={254} autoComplete="email" aria-label="Seu e-mail" placeholder="Seu e-mail" />
-        <button type="submit" disabled={estado === 'enviando'}>
-          {estado === 'enviando' ? 'Entrando…' : 'Entrar na lista de espera'}
+        {/* Depois de enviar, o campo sai e o botão, desativado, ocupa a linha toda. */}
+        {!enviado && <input id={id} name="email" type="email" required maxLength={254} autoComplete="email" aria-label="Seu e-mail" placeholder="Seu e-mail" />}
+        <button type="submit" className={enviado ? 'enviado' : undefined} disabled={enviado || estado === 'enviando'}>
+          <span role="status">{enviado ? 'Dados enviados para lista de espera' : estado === 'enviando' ? 'Entrando…' : 'Entrar na lista de espera'}</span>
         </button>
       </div>
       <input className="armadilha" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />

@@ -78,20 +78,19 @@ html { scroll-padding-top: var(--cab); } /* âncoras, foco por teclado e scrollI
 .lista input[type=email] { flex: 1 1 15rem; min-width: 0; min-height: 3.25rem; padding: 0 1.25rem; border: 2px solid var(--mata); border-radius: 999px; font: inherit; background: #fff; color: var(--tinta); }
 .lista button { flex: 1 0 auto; min-height: 3.25rem; padding: 0 1.5rem; border: 0; border-radius: 999px; background: var(--mata); color: #fff; font: 700 1.1rem var(--fonte-titulo), sans-serif; cursor: pointer; }
 .lista button:disabled { opacity: .7; cursor: wait; }
+.lista button.enviado { flex: 0 0 100%; margin-left: auto; opacity: 1; cursor: default; }
+/* Cresce da direita para a esquerda, cobrindo o lugar do campo. */
+@media (prefers-reduced-motion: no-preference) { .lista button.enviado { animation: crescer .5s ease-out; } }
+@keyframes crescer { from { flex-basis: 50%; } }
+@media (min-width: 40rem) { .lista button.enviado { white-space: nowrap; } }
 .armadilha { position: absolute; left: -9999px; }
 .erro { color: #9B1C1C; font-weight: 700; }
 .erro:not(:empty) { margin-top: .5rem; }
 .aviso { font-size: .9rem; margin-top: .6rem; }
-.sucesso { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; scroll-margin-block: 1rem; text-align: left; background: #fff; border: 2px solid var(--mata); border-radius: 1.25rem; padding: 1.25rem; box-shadow: 5px 5px 0 var(--mata); animation: entrar .35s ease-out; }
-.sucesso-moeda + div { flex: 1; min-width: 0; }
-.sucesso-moeda { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--moeda); color: var(--mata); font: 800 1.5rem var(--fonte-titulo), sans-serif; }
-.sucesso-titulo { font: 800 1.3rem/1.2 var(--fonte-titulo), sans-serif; color: var(--mata); margin-bottom: .25rem; }
-.sucesso-acoes { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .9rem 1.25rem; }
-.sucesso-acoes a { font-weight: 700; }
-.sucesso-acoes .botao { justify-content: center; min-height: 3rem; font-size: 1rem; }
-@media (max-width: 40rem) { .sucesso-acoes { flex-direction: column; align-items: stretch; text-align: center; } }
-@keyframes entrar { from { opacity: 0; transform: translateY(.5rem); } }
-@media (prefers-reduced-motion: reduce) { .sucesso { animation: none; } }
+.acoes { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .9rem 1.25rem; }
+.acoes a { font-weight: 700; }
+.acoes .botao { justify-content: center; min-height: 3rem; font-size: 1rem; }
+@media (max-width: 40rem) { .acoes { flex-direction: column; align-items: stretch; text-align: center; } }
 
 .cupom { width: 100%; max-width: 26rem; justify-self: center; filter: drop-shadow(0 8px 14px rgba(15,77,49,.18)); }
 .papel { background: #fff; padding: 1rem 1.25rem; font: 400 .9rem/1.4 var(--fonte-cupom), monospace; }

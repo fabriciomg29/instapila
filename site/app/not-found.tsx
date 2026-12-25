@@ -12,7 +12,7 @@ export default function NaoEncontrada() {
         <div className="dito">
           <h1>Essa conta não fechou</h1>
           <p>Procuramos em todos os cupons e essa página não apareceu. Ela pode ter mudado de lugar, ou o endereço veio com alguma letra trocada.</p>
-          <div className="sucesso-acoes">
+          <div className="acoes">
             <a className="botao" href="/">Voltar ao início</a>
             <a href="/como-funciona">Ver como funciona</a>
           </div>

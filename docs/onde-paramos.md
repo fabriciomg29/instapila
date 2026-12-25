@@ -6,6 +6,8 @@
 
 ## 25/12/2026 — publicação
 
+- **Feito:** depois de inscrever o e-mail, o campo some e o botão, desativado e na largura toda, mostra "Dados enviados para lista de espera" (no lugar do cartão "Pronto, você está na lista!"). Falta commit e push.
+
 - **Feito:** página 404 refeita (cartão com as moedas, `site/app/not-found.tsx`), conferida no computador. Falta commit e push.
 
 - **Feito:** site **publicado** em `instapila.fabriciomgoulart.workers.dev` (commit 55ba9ba); páginas, cabeçalhos e validação da lista conferidos. Falta testar uma inscrição real e ligar `instapila.com.br`.

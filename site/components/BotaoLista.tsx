@@ -14,8 +14,8 @@ export default function BotaoLista() {
   useEffect(() => {
     let apareceu = false; // depois da primeira vez, não some mais (só quando a pessoa entra na lista)
     const atualizar = () => {
-      // ListaForm troca o formulário por .sucesso quando o cadastro é feito
-      if (document.querySelector('.sucesso')) { setVisivel(false); return; }
+      // ListaForm marca o botão com .enviado quando o cadastro é feito
+      if (document.querySelector('.lista button.enviado')) { setVisivel(false); return; }
       if (apareceu) return;
       const hero = document.getElementById('email-abertura')?.closest('form')?.querySelector('button');
       const cab = document.querySelector('.cabecalho');

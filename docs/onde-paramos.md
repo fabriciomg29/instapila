@@ -1,8 +1,13 @@
 # Onde paramos
 
-> Atualizado em 24/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
+> Atualizado em 25/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
 
 ---
+
+## 25/12/2026 — publicação
+
+- **Feito:** verificação em duas etapas no Registro.br; conta na Cloudflare, domínio adicionado e DNS trocado para `newt` e `paityn.ns.cloudflare.com` (ainda propagando); banco D1 criado e `database_id` no `wrangler.toml`.
+- **Falta:** tabela no banco remoto, projeto Pages, ligar o domínio, e-mail e limite de envios.
 
 ## 24/12/2026 — títulos e perguntas frequentes
 

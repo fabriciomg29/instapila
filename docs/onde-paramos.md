@@ -6,10 +6,14 @@
 
 ## 25/12/2026 — publicação
 
+- **Feito:** página 404 refeita (cartão com as moedas, `site/app/not-found.tsx`), conferida no computador. Falta commit e push.
+
+- **Feito:** site **publicado** em `instapila.fabriciomgoulart.workers.dev` (commit 55ba9ba); páginas, cabeçalhos e validação da lista conferidos. Falta testar uma inscrição real e ligar `instapila.com.br`.
+
 - **Feito:** código adaptado do Pages para o **Workers** (`site/worker.ts`, `wrangler.toml`), porque o painel só criava Workers. Sem commit.
 
 - **Feito:** verificação em duas etapas no Registro.br; conta na Cloudflare, domínio adicionado e DNS trocado para `newt` e `paityn.ns.cloudflare.com` (ainda propagando); banco D1 criado e `database_id` no `wrangler.toml`.
-- **Falta:** tabela no banco remoto, publicar o Worker, ligar o domínio, e-mail e limite de envios.
+- **Falta:** tabela no banco remoto, ligar o domínio, e-mail e limite de envios.
 
 ## 24/12/2026 — títulos e perguntas frequentes
 

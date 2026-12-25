@@ -452,3 +452,8 @@ th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border: 1
 .marcas li::before { position: absolute; left: 0; top: .1rem; width: 1.35rem; height: 1.35rem; border-radius: 50%; display: grid; place-items: center; font: 800 .85rem/1 var(--fonte-titulo), sans-serif; }
 .marcas.sim li::before { content: "✓"; background: var(--folha); color: #fff; }
 .marcas.nao li::before { content: "✕"; background: #F4D9D4; color: #A3362B; }
+
+/* Página 404 */
+.nao-achada { padding-block: 1.5rem 60px; text-align: center; }
+.nao-achada h1 { margin-bottom: .75rem; }
+.nao-achada .dito p { margin-bottom: 1.5rem; }

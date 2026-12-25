@@ -53,7 +53,7 @@ export function Abertura({ nome, titulo, apoio, pai }: { nome: string; titulo: s
 }
 
 /** Um assunto da página: texto de um lado, cena do outro. O id serve de âncora para os cartões da home. */
-export function Topico({ id, titulo, cena, fundo, children }: { id: string; titulo?: string; cena: ReactNode; fundo?: 'branca'; children: ReactNode }) {
+export function Topico({ id, titulo, cena, fundo, children }: { id: string; titulo?: ReactNode; cena: ReactNode; fundo?: 'branca'; children: ReactNode }) {
   return (
     <section className={fundo === 'branca' ? 'faixa branca' : 'faixa'} id={id}>
       <div className="largura topico">

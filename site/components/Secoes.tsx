@@ -20,28 +20,28 @@ export function Diferenciais() {
       <li>
         <CenaItens />
         <div className="dito">
-          <h3><a className="cartao-link" href="/diferenciais/item-por-item">Item por item</a></h3>
+          <h3><a className="cartao-link" href="/diferenciais#item-por-item">Item por item</a></h3>
           <p>Cada produto pode ser de um ou dividido.</p>
         </div>
       </li>
       <li>
         <CenaCortesia />
         <div className="dito">
-          <h3><a className="cartao-link" href="/diferenciais/cortesia">Cortesia que aparece</a></h3>
+          <h3><a className="cartao-link" href="/diferenciais#cortesia">Cortesia que aparece</a></h3>
           <p>O que você deixou de cobrar fica registrado.</p>
         </div>
       </li>
       <li>
         <CenaEscuro />
         <div className="dito">
-          <h3><a className="cartao-link" href="/diferenciais/nada-cobrado-no-escuro">Nada é cobrado no escuro</a></h3>
+          <h3><a className="cartao-link" href="/diferenciais#nada-cobrado-no-escuro">Nada é cobrado no escuro</a></h3>
           <p>Só entra no saldo depois que a pessoa concorda.</p>
         </div>
       </li>
       <li>
         <CenaOffline />
         <div className="dito">
-          <h3><a className="cartao-link" href="/diferenciais/sem-internet">Sem internet?</a></h3>
+          <h3><a className="cartao-link" href="/diferenciais#sem-internet">Sem internet?</a></h3>
           <p>Envie a imagem da nota mesmo sem internet.</p>
         </div>
       </li>
@@ -107,28 +107,28 @@ export function Privacidade() {
       <li>
         <CenaVenda />
         <div className="dito">
-          <h3><a className="cartao-link" href="/seus-dados/nao-vendemos-dados">Dados protegidos</a></h3>
+          <h3><a className="cartao-link" href="/seus-dados#nao-vendemos-dados">Dados protegidos</a></h3>
           <p>Não vendemos nem repassamos a anunciantes.</p>
         </div>
       </li>
       <li>
         <CenaPrazo />
         <div className="dito">
-          <h3><a className="cartao-link" href="/seus-dados/fotos-apagadas-em-90-dias">Fotos apagadas em 90 dias</a></h3>
+          <h3><a className="cartao-link" href="/seus-dados#fotos-apagadas-em-90-dias">Fotos apagadas em 90 dias</a></h3>
           <p>Os itens e valores continuam com você.</p>
         </div>
       </li>
       <li>
         <CenaCpf />
         <div className="dito">
-          <h3><a className="cartao-link" href="/seus-dados/cpf">CPF não vira registro</a></h3>
+          <h3><a className="cartao-link" href="/seus-dados#cpf">CPF não vira registro</a></h3>
           <p>Não extraímos nem salvamos.</p>
         </div>
       </li>
       <li>
         <CenaLgpd />
         <div className="dito">
-          <h3><a className="cartao-link" href="/seus-dados/lgpd">Seguimos a LGPD</a></h3>
+          <h3><a className="cartao-link" href="/seus-dados#lgpd">Seguimos a LGPD</a></h3>
           <p>Você leva ou apaga quando quiser.</p>
         </div>
       </li>
@@ -143,21 +143,21 @@ export function Passos() {
       <li>
         <CenaLeitura />
         <div className="dito">
-          <strong><a className="cartao-link" href="/como-funciona/fotografe-a-nota">Fotografe a nota</a></strong>
+          <strong><a className="cartao-link" href="/como-funciona#fotografe-a-nota">Fotografe a nota</a></strong>
           <p>O InstaPila lê os itens e os valores para você conferir. Sem nota, dá para lançar à mão.</p>
         </div>
       </li>
       <li>
         <CenaMarca />
         <div className="dito">
-          <strong><a className="cartao-link" href="/como-funciona/marque-o-que-e-de-cada-um">Marque o que é de cada um</a></strong>
+          <strong><a className="cartao-link" href="/como-funciona#marque-o-que-e-de-cada-um">Marque o que é de cada um</a></strong>
           <p>Seu, do outro ou dividido. Quem pagou decide quanto cobrar.</p>
         </div>
       </li>
       <li>
         <CenaAcerto />
         <div className="dito">
-          <strong><a className="cartao-link" href="/como-funciona/confirmem-e-acertem">Confirmem e acertem</a></strong>
+          <strong><a className="cartao-link" href="/como-funciona#confirmem-e-acertem">Confirmem e acertem</a></strong>
           <p>Cada um vê o que foi atribuído a si, confirma ou contesta, e o saldo mostra quem deve a quem.</p>
         </div>
       </li>

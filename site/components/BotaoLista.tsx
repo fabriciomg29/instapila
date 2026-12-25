@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { irParaLista } from './IrParaLista';
 
 /**
  * Só na home. Quando o botão da abertura sai da tela (passa sob o cabeçalho), este botão aparece aos poucos
@@ -46,19 +47,13 @@ export default function BotaoLista() {
     return () => window.clearTimeout(t);
   }, [visivel]);
 
-  function ir() {
-    const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('lista')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
-    window.setTimeout(() => document.getElementById('email-final')?.focus({ preventScroll: true }), reduzir ? 0 : 700);
-  }
-
   return (
     <button
       type="button"
       className={`lista-flutuante${visivel ? ' visivel' : ''}${aberto ? ' aberto' : ''}`}
       tabIndex={visivel ? 0 : -1}
       aria-label="Entrar na lista de espera"
-      onClick={ir}
+      onClick={irParaLista}
       onMouseLeave={() => setAberto(false)} // tirou o mouse: fecha já, sem esperar o tempo inicial
       onBlur={() => setAberto(false)}
     >

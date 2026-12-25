@@ -55,3 +55,19 @@ test('falha do banco vira 500', async () => {
   const { env } = banco(true);
   assert.equal((await onRequestPost({ request: json({ email: 'a@b.com' }), env })).status, 500);
 });
+
+test('recusa e-mail com caracteres de comando', async () => {
+  const { env, gravados } = banco();
+  for (const email of ["a'or/**/1=1;--@x.co", '=cmd()@x.co', '<img/src=x>@x.co', 'a"b@x.co'])
+    assert.equal((await onRequestPost({ request: json({ email }), env })).status, 400, email);
+  assert.equal(gravados.length, 0);
+});
+
+test('respostas saem sem cache e sem adivinhação de tipo', async () => {
+  const { env } = banco();
+  for (const request of [json({ email: 'a.b+c@sub.exemplo.com.br' }), json({ email: 'x' }), pedido('email=a%40b.com', { 'content-type': 'application/x-www-form-urlencoded' })]) {
+    const r = await onRequestPost({ request, env });
+    assert.equal(r.headers.get('cache-control'), 'no-store');
+    assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+  }
+});

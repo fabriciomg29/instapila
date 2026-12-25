@@ -10,6 +10,7 @@ a { color: var(--mata); }
 /* foco de todo campo e botão de formulário: brilho no amarelo escuro da logo */
 input:focus-visible, textarea:focus-visible, select:focus-visible, form button:focus-visible { outline: 3px solid transparent !important; border-color: #F5B800 !important; box-shadow: 0 0 0 4px rgba(245,184,0,.55), 0 6px 14px rgba(150,110,0,.22); }
 form button:focus-visible { box-shadow: 0 0 0 4px #F5B800, 0 6px 14px rgba(150,110,0,.28); }
+input.destaque { border-color: #F5B800 !important; box-shadow: 0 0 0 4px rgba(245,184,0,.55), 0 6px 14px rgba(150,110,0,.22); }
 .largura { width: 100%; max-width: 68rem; margin-inline: auto; padding-inline: 1.25rem; }
 .largura.estreita { max-width: 44rem; }
 :root { --cab: 3.95rem; } /* altura do cabeçalho fixo: logo (44 px) + .6 rem de margem em cima e embaixo */
@@ -38,7 +39,7 @@ html { scroll-padding-top: var(--cab); } /* âncoras, foco por teclado e scrollI
 @media (max-width: 56rem) {
   .menu-botao { display: inline-flex; }
   /* painel lateral: entra pela esquerda, não ocupa a tela toda, com fundo escuro atrás */
-  .menu-caixa { display: block; position: fixed; top: 0; bottom: 0; left: 0; z-index: 61; width: min(20rem, 85vw); transform: translateX(-100%); visibility: hidden; }
+  .menu-caixa { display: block; position: fixed; top: 0; bottom: 0; left: 0; z-index: 61; width: min(18rem, 76vw); transform: translateX(-100%); visibility: hidden; }
   .menu-caixa.aberto { transform: none; visibility: visible; }
   .menu { display: flex; height: 100%; width: 100%; margin: 0; padding: 1.25rem; flex-direction: column; align-items: stretch; gap: .75rem; background: var(--hortela); border-right: 2px solid var(--mata); border-radius: 0 1.5rem 1.5rem 0; overflow-y: auto; box-shadow: 8px 0 24px rgba(0,0,0,.25); }
   .menu-fundo { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(8,28,18,.6); opacity: 0; visibility: hidden; }
@@ -81,7 +82,16 @@ html { scroll-padding-top: var(--cab); } /* âncoras, foco por teclado e scrollI
 .erro { color: #9B1C1C; font-weight: 700; }
 .erro:not(:empty) { margin-top: .5rem; }
 .aviso { font-size: .9rem; margin-top: .6rem; }
-.sucesso { background: #fff; border: 2px solid var(--folha); border-radius: 1rem; padding: 1rem 1.25rem; font-weight: 700; }
+.sucesso { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; scroll-margin-block: 1rem; text-align: left; background: #fff; border: 2px solid var(--mata); border-radius: 1.25rem; padding: 1.25rem; box-shadow: 5px 5px 0 var(--mata); animation: entrar .35s ease-out; }
+.sucesso-moeda + div { flex: 1; min-width: 0; }
+.sucesso-moeda { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--moeda); color: var(--mata); font: 800 1.5rem var(--fonte-titulo), sans-serif; }
+.sucesso-titulo { font: 800 1.3rem/1.2 var(--fonte-titulo), sans-serif; color: var(--mata); margin-bottom: .25rem; }
+.sucesso-acoes { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .9rem 1.25rem; }
+.sucesso-acoes a { font-weight: 700; }
+.sucesso-acoes .botao { justify-content: center; min-height: 3rem; font-size: 1rem; }
+@media (max-width: 40rem) { .sucesso-acoes { flex-direction: column; align-items: stretch; text-align: center; } }
+@keyframes entrar { from { opacity: 0; transform: translateY(.5rem); } }
+@media (prefers-reduced-motion: reduce) { .sucesso { animation: none; } }
 
 .cupom { width: 100%; max-width: 26rem; justify-self: center; filter: drop-shadow(0 8px 14px rgba(15,77,49,.18)); }
 .papel { background: #fff; padding: 1rem 1.25rem; font: 400 .9rem/1.4 var(--fonte-cupom), monospace; }
@@ -254,10 +264,6 @@ html { scroll-padding-top: var(--cab); } /* âncoras, foco por teclado e scrollI
 .bilhete span { display:block; font:700 .8rem var(--fonte-texto),sans-serif; } .bilhete b { font-size:1.3rem; color:var(--mata); }
 .bilhete hr { border:0; border-top:2px dashed #9AAFA3; margin:.6rem 0; }
 .quatro { grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); }
-/* quatro cartões: 2 por linha em telas médias, para não sobrar um sozinho; 4 numa linha só em telas largas */
-.quatro.de-quatro { grid-template-columns:repeat(2,minmax(0,1fr)); }
-@media (max-width:30rem){ .quatro.de-quatro { grid-template-columns:minmax(0,1fr); } }
-@media (min-width:64rem){ .quatro.de-quatro { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 .venda { background:var(--moeda); align-items:center; gap:1rem; text-align:center; }
 .etiqueta { background:#fff; border:3px solid var(--mata); border-radius:.5rem; padding:.4rem 1rem; font-weight:800; font-size:1.3rem; transform:rotate(-6deg); }
 .venda b { font-size:1.1rem; }
@@ -329,6 +335,26 @@ th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border: 1
 .rodape-direitos { margin: 2rem 0 0; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,.2); font-size: .9rem; color: #CFE8DB; }
 
 /* Cartões clicáveis: o título é o link e o cartão inteiro responde ao clique */
+/* Carrossel (Swiper): o respiro em volta evita cortar a sombra; embaixo ficam as bolinhas. */
+.carrossel.dores { display: flex; align-items: stretch; --swiper-theme-color: var(--mata); }
+.carrossel .swiper { flex: 1; min-width: 0; padding: 4px 10px 2.5rem 4px; }
+.carrossel .swiper-slide { height: auto; }
+/* Todos os cartões ficam da altura do mais alto: título menor e limite de linhas evitam sobra nos outros. */
+.carrossel.dores .dito h3 { font-size: 1.15rem; }
+.carrossel .dito h3, .carrossel .dito p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.carrossel .dito p { -webkit-line-clamp: 3; }
+.carrossel .swiper-pagination { bottom: .25rem; }
+/* Setas só em computador: no celular e no tablet o carrossel é arrastado com o dedo. */
+.carrossel-seta { display: none; }
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  .carrossel.dores { gap: .75rem; }
+  .carrossel-seta { display: grid; place-items: center; flex: none; align-self: center; width: 2.75rem; height: 2.75rem; margin-bottom: 2.25rem; padding: 0; border: 2px solid var(--mata); border-radius: .75rem; background: #fff; cursor: pointer; transition: background-color .3s ease; }
+  .carrossel-seta::before { content: ""; width: .6rem; height: .6rem; border: solid var(--mata); border-width: 2px 0 0 2px; transform: translateX(.15rem) rotate(-45deg); }
+  .carrossel-seta.proximo::before { transform: translateX(-.15rem) rotate(135deg); }
+  .carrossel-seta:hover { background: #C9F0D9; }
+}
+@media (min-width: 80rem) and (hover: hover) and (pointer: fine) { .carrossel.dores { margin-inline: -3.5rem; } }
+@media (prefers-reduced-motion: reduce) { .carrossel .swiper-wrapper { transition-duration: 0ms !important; } }
 .cartao-link { color: inherit; text-decoration: none; }
 .cartao-link::after { content: ""; position: absolute; inset: 0; border-radius: 1.4rem; }
 .cartao-link:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -354,8 +380,10 @@ th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border: 1
 .topico-texto ul { padding-left: 1.25rem; }
 .topico-texto li { margin-bottom: .3rem; }
 .topico-texto > h3 { font-size: 1.3rem; margin: 1.5rem 0 .5rem; }
+.topico-texto h3 { text-wrap: pretty; } /* sem o "balance" dos títulos, que quebrava a linha cedo demais no celular */
 .topico-texto > h3:first-of-type { margin-top: 0; }
 .topico h2 { margin-bottom: 1.25rem; }
+.passo-num { display: inline-grid; place-items: center; width: 2.9rem; height: 2.9rem; margin-right: .6rem; vertical-align: middle; font-size: 1.6rem; background: url("/moeda-passo.svg") center / contain no-repeat; }
 .cartao-cena { background: #fff; border: 2px solid var(--mata); border-radius: 1.5rem; padding: 1rem; box-shadow: 6px 6px 0 var(--mata); }
 .cartao-cena .cena { height: 15rem; }
 .cartao-cena .cena.casais { height: 15rem; padding-bottom: 1rem; }
@@ -387,17 +415,10 @@ th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border: 1
   .topo-botao span { transition: border-color .5s ease; }
 }
 
-/* Cartões de "Veja também" e "Continue lendo": todas as cenas com a mesma altura. */
+/* Cartões de "Veja também": todas as cenas com a mesma altura. */
 #relacionados .novos .cena, #relacionados .novos .cena.casais { height: 11rem; min-height: 0; padding-bottom: 1rem; }
 
 /* Passo anterior / próximo passo, no fim do texto de cada passo */
-.passo-nav { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; margin-top: 2rem; max-width: 40rem; }
-.passo-nav a { display: inline-flex; flex-direction: column; gap: .05rem; color: var(--mata); text-decoration: none; }
-.passo-nav a small { font: 700 .85rem var(--fonte-texto), sans-serif; }
-.passo-nav a span { font: 700 1.1rem var(--fonte-titulo), sans-serif; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .2em; text-decoration-thickness: 2px; transition: text-decoration-color .3s ease; }
-.passo-nav .proximo { margin-left: auto; text-align: right; }
-@media (hover: hover) { .passo-nav a:hover span { text-decoration-color: var(--mata); } }
-.passo-nav a:focus-visible span { text-decoration-color: var(--mata); }
 
 /* Bolinha da lista de espera na lateral direita, no centro da tela (só na home): aparece aos poucos, pulsa e mostra o rótulo ao aparecer e ao passar o mouse */
 .lista-flutuante { position: fixed; right: calc(.75rem + env(safe-area-inset-right, 0px)); top: 50%; margin-top: -1.75rem; z-index: 45; display: flex; align-items: center; height: 3.5rem; padding: 0; border: 2px solid var(--mata); border-radius: 999px; background: var(--moeda); color: var(--mata); font: 700 1.05rem var(--fonte-titulo), sans-serif; white-space: nowrap; cursor: pointer; box-shadow: 4px 4px 0 var(--mata); -webkit-tap-highlight-color: transparent; opacity: 0; visibility: hidden; pointer-events: none; }

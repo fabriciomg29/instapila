@@ -27,6 +27,8 @@ npm run preview    # gera o site e abre com a função da lista
 
 ```bash
 npx wrangler d1 execute instapila-lista --remote --command "select email, criado_em from inscricao order by criado_em"
-# pedido de exclusão (LGPD):
+# pedido de exclusão (LGPD).
+# ATENÇÃO: antes de colar, confira que o endereço só tem letras, números e . _ % + - @
+# Com aspas ou ponto e vírgula, NÃO rode: o comando pode apagar a lista inteira.
 npx wrangler d1 execute instapila-lista --remote --command "delete from inscricao where email = 'pessoa@exemplo.com'"
 ```

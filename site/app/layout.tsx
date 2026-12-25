@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from 'next';
 import { Baloo_2, Courier_Prime, Nunito } from 'next/font/google';
 import './globals.css';
 import { SITE, CONTATO, TITULO, DESCRICAO } from './site';
-import { GRUPOS } from './assuntos';
+import { GRUPOS, hrefAssunto } from './assuntos';
 import MenuTopo from '../components/MenuTopo';
 import BotaoTopo from '../components/BotaoTopo';
 import RestauraRolagem from '../components/RestauraRolagem';
 import CabecalhoRolagem from '../components/CabecalhoRolagem';
+import IrParaLista from '../components/IrParaLista';
 
 // As fontes são baixadas no build e servidas pelo próprio site (nenhum pedido ao Google).
 const baloo = Baloo_2({ subsets: ['latin'], weight: ['700', '800'], variable: '--fonte-titulo' });
@@ -64,7 +65,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     <a className="catalogo-grupo" href={`/${g.slug}`}>{g.nome}</a>
                     <ul>
                       {g.itens.map((i) => (
-                        <li key={i.slug}><a href={`/${g.slug}/${i.slug}`}>{i.titulo}</a></li>
+                        <li key={i.slug}><a href={hrefAssunto(g, i)}>{i.titulo}</a></li>
                       ))}
                     </ul>
                   </div>
@@ -85,6 +86,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <BotaoTopo />
         <RestauraRolagem />
         <CabecalhoRolagem />
+        <IrParaLista />
         {tokenAnalytics && (
           <script
             defer

@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation';
 import { Abertura, ChamadoFinal, DadosEstruturados, Faq, Topico } from '../../../components/PaginaTopico';
 import { Relacionados } from '../../../components/Relacionados';
 import { metadadosDaPagina } from '../../site';
-import { GRUPOS, grupoPorSlug } from '../../assuntos';
+import { GRUPOS, grupoPorSlug, temPagina } from '../../assuntos';
 
 export const dynamicParams = false;
-export const generateStaticParams = () => GRUPOS.flatMap((g) => g.itens.map((i) => ({ grupo: g.slug, assunto: i.slug })));
+export const generateStaticParams = () => GRUPOS.flatMap((g) => g.itens.filter((i) => temPagina(g, i)).map((i) => ({ grupo: g.slug, assunto: i.slug })));
 
 type Props = { params: Promise<{ grupo: string; assunto: string }> };
 
@@ -35,25 +35,11 @@ export default async function PaginaAssunto(props: Props) {
   return (
     <>
       <DadosEstruturados caminho={caminho} nome={item.titulo} perguntas={perguntas} pai={pai} />
-      <Abertura nome={item.titulo} titulo={item.h1} apoio={item.apoio} pai={pai} />
+      <Abertura nome={item.titulo} titulo={item.h1} apoio={item.apoio!} pai={pai} />
       <Topico id="assunto" fundo="branca" cena={<item.Cena />}>
         {item.corpo}
-        {(g.layout === 'passos' || g.layout === 'dores') && (() => {
-          const i = g.itens.findIndex((x) => x.slug === item.slug);
-          const antes = g.itens[i - 1];
-          const depois = g.itens[i + 1];
-          return (
-            <nav className="passo-nav" aria-label="Passos">
-              {antes ? <a className="anterior" href={`/${g.slug}/${antes.slug}`}><small>← {g.layout === 'passos' ? 'Passo anterior' : 'Anterior'}</small><span>{antes.titulo}</span></a> : <span />}
-              {depois && <a className="proximo" href={`/${g.slug}/${depois.slug}`}><small>{g.layout === 'passos' ? 'Próximo passo' : 'Próximo'} →</small><span>{depois.titulo}</span></a>}
-            </nav>
-          );
-        })()}
       </Topico>
-      <Relacionados
-        titulo="Veja também"
-        itens={g.itens.filter((i) => i.slug !== item.slug).map((i) => ({ href: `/${g.slug}/${i.slug}`, titulo: i.titulo, texto: i.resumo, Cena: i.Cena }))}
-      />
+      <Relacionados grupo={g} assunto={item} />
       <Faq perguntas={perguntas} fundo="branca" />
       <ChamadoFinal />
     </>

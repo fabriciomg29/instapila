@@ -6,6 +6,41 @@
 
 ## 24/12/2026 — títulos e perguntas frequentes
 
+- **Testado pelo usuário no Android:** por ora, tudo certo. Falta testar no iPhone. Próximo: contas e domínio (`site/README.md`) e as pendências de `docs/seguranca.md`.
+
+- **Feito:** `/diferenciais` e `/seus-dados` passaram a trazer os assuntos na própria página, sem repetições; 7 páginas removidas. Sem commit.
+
+- **Feito:** `/cade-o-dinheiro` passou a trazer os 3 assuntos na própria página, sem repetições; as três páginas foram removidas, assim como as aberturas que não apareciam mais. Sem commit.
+
+- **Feito:** `Relacionados` passou a montar a própria lista a partir do grupo e do assunto, com "Veja também" como título padrão; `app/leituras.tsx` removido. Sem mudança na tela. Sem commit.
+
+- **Feito:** "Continue lendo" passou a se chamar "Veja também", como nas páginas de assunto. Sem commit.
+
+- **Feito:** "Veja também" das páginas de assunto virou carrossel, no mesmo padrão do "Continue lendo" (`site/app/leituras.tsx`). Sem commit.
+
+- **Feito:** no cartão de confirmação, o botão e o link ocupam a largura toda, e a tela rola suavemente até o cartão ficar no meio da tela. Sem commit.
+
+- **Feito:** o cartão de confirmação da lista tem duas saídas, em todas as páginas: "Conhecer o InstaPila" (seção "O que é o InstaPila?" da home) e "Voltar ao início". Sem commit.
+
+- **Feito:** no celular e no tablet o carrossel não mostra setas (só no computador). Sem commit.
+
+- **Feito:** no carrossel, cartões sem sobra de altura (título menor e duas frases de cartão encurtadas) e setas pequenas, arredondadas, ao lado dos cartões. Sem commit.
+
+- **Feito:** "Continue lendo" das páginas de grupo virou carrossel com o Swiper (`site/components/Carrossel.tsx`), automático, com setas altas fora dos cartões e mais cartões (grupos e assuntos). Falta conferir o visual. Sem commit.
+
+- **Feito:** `/como-funciona` passou a trazer o conteúdo completo dos 3 passos, numerados, no lugar dos 3 cartões, com as perguntas dos passos e do grupo (`site/app/[grupo]/page.tsx`). Depois, as três páginas dos passos foram removidas e os links levam à seção. Sem commit.
+
+- **Feito:** a confirmação da lista de espera virou um cartão ("Pronto, você está na lista!", com moeda e link para "Como funciona"), no lugar da frase solta. Sem commit.
+
+- **Feito:** em telas de toque, "Entrar na lista de espera" não foca mais o campo (não abre o teclado): o campo fica só destacado em amarelo até ser tocado. No computador, continua focando. Sem commit.
+
+- **Feito:** painel do menu no celular cerca de 10% mais estreito (`min(18rem, 76vw)`, antes `min(20rem, 85vw)`). Sem commit.
+
+- **Feito:** "Entrar na lista de espera" (botão e bolinha) agora foca o campo de e-mail; no celular, rola até o título do cartão, abaixo do cabeçalho (`site/components/IrParaLista.tsx`). Tipos e build passaram. **Falta testar no celular.** Sem commit.
+
+- **Feito:** análise de segurança do site em `docs/seguranca.md` v0.1; corrigidos a validação do e-mail, a instrução de exclusão, os cabeçalhos da API e a Content-Security-Policy (aplicada por `npm run build`). Testes, tipos, build e navegador local conferidos. Sem commit.
+- **Pendente (segurança):** limite de envios, verificação em duas etapas, confirmação de e-mail, SPF/DKIM/DMARC (`docs/seguranca.md`, V2, V3, V6, V7).
+
 - **Feito:** frases de abertura encorpadas em `republicas` e nas outras 18 páginas de assunto (menos "Direitos e deveres"), com mais detalhe de como o InstaPila resolve cada caso. A revisar na leitura. Sem commit.
 
 - **Feito:** em `/para-quem-e/republicas`, saiu o primeiro parágrafo depois do botão, que repetia a abertura. Depois, o mesmo em outras 13 páginas (passos, diferenciais, casais, famílias, pais separados, viagens, não vendemos dados e CPF); nos passos 2 e 3 ficou só a frase com informação nova. Sem commit.

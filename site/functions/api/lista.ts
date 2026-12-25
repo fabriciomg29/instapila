@@ -4,15 +4,19 @@ type Env = {
 };
 
 const LIMITE_BYTES = 2000;
-const FORMATO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Só os caracteres comuns: sem aspas, ponto e vírgula ou parênteses, o e-mail não vira comando
+// ao ser copiado para o SQL de exclusão (README) ou para uma planilha.
+const FORMATO = /^[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}$/;
+// O public/_headers da Cloudflare não vale para funções: os cabeçalhos vão aqui.
+const CABECALHOS = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
 
 export async function onRequestPost({ request, env }: { request: Request; env: Env }) {
   const querJson = (request.headers.get('content-type') ?? '').includes('application/json');
 
   const responder = (status: number, erro?: string) => {
     // Sem JavaScript, o formulário é enviado direto: redireciona em vez de mostrar JSON.
-    if (!querJson && status === 200) return Response.redirect(new URL('/obrigado', request.url).href, 303);
-    return Response.json(erro ? { ok: false, erro } : { ok: true }, { status });
+    if (!querJson && status === 200) return new Response(null, { status: 303, headers: { ...CABECALHOS, location: new URL('/obrigado', request.url).href } });
+    return Response.json(erro ? { ok: false, erro } : { ok: true }, { status, headers: CABECALHOS });
   };
 
   const origem = request.headers.get('origin');

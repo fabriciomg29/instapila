@@ -1,6 +1,6 @@
 # InstaPila — Página pública
 
-> Versão 0.56 · 24/12/2026 · Status: estrutura, textos, hospedagem, tecnologia, analytics, lista de espera e identidade visual definidos (seção 7)
+> Versão 0.65 · 24/12/2026 · Status: estrutura, textos, hospedagem, tecnologia, analytics, lista de espera e identidade visual definidos (seção 7)
 > Complementa a [proposta do sistema](proposta.md) (produto e público) e a [arquitetura](arquitetura.md) (stack, 4.1–4.2).
 
 ---
@@ -205,13 +205,17 @@ Imagem de prévia (Open Graph, 1200 × 630): [marca/og-image.png](marca/og-image
 
 | Grupo | Páginas de assunto |
 |---|---|
-| `/como-funciona` | `fotografe-a-nota`, `marque-o-que-e-de-cada-um`, `confirmem-e-acertem` |
-| `/cade-o-dinheiro` (história de Ana e Bruno) | `quem-paga-mais-some`, `fatura-mistura-tudo`, `valor-solto` |
-| `/diferenciais` (comparativo com a planilha) | `item-por-item`, `cortesia`, `nada-cobrado-no-escuro`, `sem-internet` |
+| `/como-funciona` | sem páginas próprias: seções `#fotografe-a-nota`, `#marque-o-que-e-de-cada-um`, `#confirmem-e-acertem` |
+| `/cade-o-dinheiro` (história de Ana e Bruno) | sem páginas próprias: seções `#quem-paga-mais-some`, `#fatura-mistura-tudo`, `#valor-solto` |
+| `/diferenciais` (comparativo com a planilha) | sem páginas próprias: seções `#item-por-item`, `#cortesia`, `#nada-cobrado-no-escuro`, `#sem-internet` |
 | `/para-quem-e` | `casais`, `republicas`, `familias`, `pais-separados`, `viagens` |
-| `/seus-dados` | `nao-vendemos-dados`, `fotos-apagadas-em-90-dias`, `cpf`, `lgpd`, `direitos-e-deveres` (só texto, sem cartão na página do grupo; **rascunho a revisar**: compromissos do InstaPila, direitos e deveres do usuário, regras entre as pessoas do grupo, o que o InstaPila não é; avisa que não vale como contrato) |
+| `/seus-dados` | seções `#nao-vendemos-dados`, `#fotos-apagadas-em-90-dias`, `#cpf`, `#lgpd`; página própria só para `direitos-e-deveres` (só texto, sem cartão na página do grupo; **rascunho a revisar**: compromissos do InstaPila, direitos e deveres do usuário, regras entre as pessoas do grupo, o que o InstaPila não é; avisa que não vale como contrato) |
 
 **Textos (22/12/2026):** cada grupo e cada assunto ganhou apresentação mais longa (3 a 4 frases) e o corpo dos assuntos passou a ter subtítulos (`h3`). O título de `/como-funciona` é "Fotografe, Marque e Acerte" e o de `/diferenciais`, "O pulo do gato"; na home e no rodapé, a seção dos passos se chama "Fotografou, Marcou e Acertou" (iniciais maiúsculas onde o usuário lê). O título (h1) de `/para-quem-e` é **"Quem pode usar?"** e o de `/para-quem-e/pais-separados`, **"Pais separados"** (menu, rodapé e título do Google não mudaram). Em `/cade-o-dinheiro`, o primeiro assunto passou a se chamar **"Quem paga mais parece que não pagou nada"** (título, h1, descrição e cartão da home).
+
+**`/como-funciona` (24/12/2026):** a página do grupo traz o conteúdo completo dos 3 passos, um depois do outro, no lugar dos cartões. As páginas de cada passo foram removidas: os links (home e rodapé) levam à seção (`/como-funciona#fotografe-a-nota`, etc.). O mesmo vale para `/cade-o-dinheiro`: relato de Ana e Bruno, três seções numeradas (sem as aberturas longas) e um único quadro "com o InstaPila" no fim. O mesmo vale para `/diferenciais` e `/seus-dados` (seções sem número). Só `/para-quem-e` segue com cartões e páginas próprias; com `/seus-dados/direitos-e-deveres`, são 6 páginas de assunto.
+
+**"Veja também" (24/12/2026):** nas páginas de grupo (antes "Continue lendo") e de assunto, é um carrossel (Swiper): passa sozinho a cada 4 s (para com o mouse ou o foco em cima e com "reduzir animações"), com arraste e bolinhas; as setas, ao lado dos cartões, aparecem só no computador. Mostra os outros grupos e os assuntos deles. O "Veja também" das páginas de assunto segue o mesmo padrão, com os outros assuntos do grupo primeiro.
 
 **Títulos curtos (24/12/2026):** o título (h1) das páginas de assunto não usa ":" nem "InstaPila para…"; de preferência repete o nome do cartão (ex.: "Casais", "Cortesia que aparece", "Fotografe a nota"). Os títulos do Google (`title`) não mudaram.
 

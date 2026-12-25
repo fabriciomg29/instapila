@@ -1,6 +1,6 @@
 # InstaPila — Arquitetura
 
-> Versão 0.24 · 20/12/2026 · Status: stack definida (Next.js + TypeScript, Drizzle, login com Google); serviço de OCR desacoplado do Next (upload direto com token); serviço de voz previsto como serviço separado (pós-MVP); estilo arquitetural registrado (1.1); observabilidade com OpenTelemetry + Grafana Cloud gratuito, histórico local, Sentry gratuito e alertas pelo Telegram (11); fila no PostgreSQL; VPS na Europa; backup no Backblaze B2 com restic, sem fotos (7.4); limites e validação de upload (4.9); resultados do spike 2 de OCR refletidos (F1, 6.3, C21); custo de processamento e tempos máximos da cascata (F16, F18, 7.3); avaliação de qualidade da foto no PWA (5.1); fila de envio sem internet no PWA — fotos e lançamentos manuais (5.2, C22); contas sem nota fiscal e taxa de serviço (6.3, A14); comprovante de maquininha e aviso de mesma compra (6.3, A15); site público no Cloudflare Pages, separado do app (A16); nota longa em várias fotos (5.3, A17); decisões na seção 12
+> Versão 0.25 · 25/12/2026 · Status: stack definida (Next.js + TypeScript, Drizzle, login com Google); serviço de OCR desacoplado do Next (upload direto com token); serviço de voz previsto como serviço separado (pós-MVP); estilo arquitetural registrado (1.1); observabilidade com OpenTelemetry + Grafana Cloud gratuito, histórico local, Sentry gratuito e alertas pelo Telegram (11); fila no PostgreSQL; VPS na Europa; backup no Backblaze B2 com restic, sem fotos (7.4); limites e validação de upload (4.9); resultados do spike 2 de OCR refletidos (F1, 6.3, C21); custo de processamento e tempos máximos da cascata (F16, F18, 7.3); avaliação de qualidade da foto no PWA (5.1); fila de envio sem internet no PWA — fotos e lançamentos manuais (5.2, C22); contas sem nota fiscal e taxa de serviço (6.3, A14); comprovante de maquininha e aviso de mesma compra (6.3, A15); site público no Cloudflare Workers, separado do app (A16); nota longa em várias fotos (5.3, A17); decisões na seção 12
 > Complementa a [proposta do sistema](proposta.md), em especial a seção 9.1 (importação de notas por foto + OCR).
 
 ---
@@ -179,7 +179,7 @@ sequenceDiagram
 | OCR | **Serviço Python separado**: ocr-api (FastAPI) + worker-ocr | O PaddleOCR só existe em Python; serviço independente do Next (ver 4.7) |
 
 ### 4.2 Expectativas sobre o Next.js
-- **SEO** não é papel do app: ele fica atrás de login, em `app.instapila.com.br`. As páginas públicas são um site estático separado, no Cloudflare Pages (A16).
+- **SEO** não é papel do app: ele fica atrás de login, em `app.instapila.com.br`. As páginas públicas são um site estático separado, no Cloudflare Workers (A16).
 - **Segurança:** o Next dá boa base (renderização no servidor, proteção de CSRF em Server Actions), mas **não traz autorização** — as regras de acesso são nossas (ver 4.4).
 - **Tarefas em segundo plano** não são papel do Next — ficam no processo `jobs` (ver 4.5).
 - **Uploads de fotos** não passam pelo Next — vão direto ao serviço de OCR (ver 4.7).
@@ -201,7 +201,7 @@ ocr/             ← Python: serviço de OCR (independente)
 
 Benefícios: testes rápidos do que mais importa; regras reaproveitadas pelo Next e pelo `jobs`; independência do framework se um dia surgir app nativo ou outro back.
 
-O **site público** fica fora dessa estrutura, em `site/` (A16): projeto Next.js próprio, exportado como arquivos estáticos, com a função da lista de espera em `site/functions/`.
+O **site público** fica fora dessa estrutura, em `site/` (A16): projeto Next.js próprio, exportado como arquivos estáticos, com a lista de espera em `site/functions/`, chamada por `site/worker.ts`.
 
 ### 4.4 Autorização no acesso aos dados
 - O maior risco de um SaaS multi-inquilino é um usuário ver dados de **outro lar**.
@@ -733,5 +733,5 @@ Objetivo: manter dados além da retenção do Grafana Cloud para gráficos e tel
 | A13 | Canal de alertas | ✅ **Decidido:** Telegram (bot em grupo privado); e-mail como reserva para o que não integrar (ver 11.5) |
 | A14 | Contas sem nota fiscal | ✅ **Decidido (MVP):** aceitas no mesmo fluxo de OCR, com `tipo_documento` e `servico` no resultado (6.3); conta sempre considerada paga; taxa de serviço incluída se impressa e rateada pelo consumo; duplicata provável só gera aviso (proposta, 9.1; modelo de dados, Q9) |
 | A15 | Comprovante de maquininha e mesma compra fotografada duas vezes | ✅ **Decidido (MVP):** `comprovante` como terceiro `tipo_documento` (6.3); na revisão, mesmo valor no mesmo dia com até 6 h de diferença gera o aviso "é a mesma compra?" — o nome da loja não entra na comparação; nunca bloqueia (proposta, 9.1; modelo de dados, Q11) |
-| A16 | Hospedagem do site público | ✅ **Decidido:** Cloudflare Pages (gratuito), arquivos estáticos (mais uma função do Pages com banco D1 para a lista de espera), **separado do app para sempre**: site em `instapila.com.br`, app (PWA e API) em `app.instapila.com.br` na VPS. São dois deploys; o site continua no ar se a VPS cair ([página pública](pagina-publica.md), S5) |
+| A16 | Hospedagem do site público | ✅ **Decidido:** Cloudflare Workers (plano gratuito), arquivos estáticos mais um código pequeno com banco D1 para a lista de espera (em 25/12/2026, no lugar do Pages: o painel passou a criar projetos novos como Workers), **separado do app para sempre**: site em `instapila.com.br`, app (PWA e API) em `app.instapila.com.br` na VPS. São dois deploys; o site continua no ar se a VPS cair ([página pública](pagina-publica.md), S5) |
 | A17 | Nota longa (várias fotos) | ✅ **Decidido (MVP):** câmera dentro do app, botão manual, uma autorização por foto e job criado no "Concluir" (5.3). Disparo automático depois do MVP; vídeo não adotado (proposta, 9.1) |

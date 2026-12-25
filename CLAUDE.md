@@ -37,4 +37,4 @@ Os documentos abaixo são carregados em toda sessão. Antes de propor ou decidir
 
 - `docs/` — os documentos acima.
 - `api/` e `frontend/` — pastas vazias do commit inicial. A arquitetura decidida é **um único app Next.js** (front + API) mais o serviço Python de OCR (arquitetura, 4.3); a estrutura de pastas será criada quando a implementação começar.
-- `site/` — site público (Next.js estático + função da lista de espera, Cloudflare Pages). Ver `site/README.md`.
+- `site/` — site público (Next.js estático + função da lista de espera, Cloudflare Workers). Ver `site/README.md`.

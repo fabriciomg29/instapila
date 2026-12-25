@@ -6,8 +6,10 @@
 
 ## 25/12/2026 — publicação
 
+- **Feito:** código adaptado do Pages para o **Workers** (`site/worker.ts`, `wrangler.toml`), porque o painel só criava Workers. Sem commit.
+
 - **Feito:** verificação em duas etapas no Registro.br; conta na Cloudflare, domínio adicionado e DNS trocado para `newt` e `paityn.ns.cloudflare.com` (ainda propagando); banco D1 criado e `database_id` no `wrangler.toml`.
-- **Falta:** tabela no banco remoto, projeto Pages, ligar o domínio, e-mail e limite de envios.
+- **Falta:** tabela no banco remoto, publicar o Worker, ligar o domínio, e-mail e limite de envios.
 
 ## 24/12/2026 — títulos e perguntas frequentes
 

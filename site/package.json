@@ -5,9 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/csp.mjs",
-    "preview": "npm run build && wrangler pages dev out",
+    "preview": "npm run build && wrangler dev",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/lista.test.ts test/csp.test.ts",
+    "test": "node --test test/lista.test.ts test/csp.test.ts test/worker.test.ts",
     "db:local": "wrangler d1 execute instapila-lista --local --file=schema.sql"
   },
   "dependencies": {

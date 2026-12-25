@@ -1,6 +1,6 @@
 # InstaPila — Página pública
 
-> Versão 0.65 · 24/12/2026 · Status: estrutura, textos, hospedagem, tecnologia, analytics, lista de espera e identidade visual definidos (seção 7)
+> Versão 0.66 · 25/12/2026 · Status: estrutura, textos, hospedagem, tecnologia, analytics, lista de espera e identidade visual definidos (seção 7)
 > Complementa a [proposta do sistema](proposta.md) (produto e público) e a [arquitetura](arquitetura.md) (stack, 4.1–4.2).
 
 ---
@@ -286,8 +286,8 @@ Construído em `site/` (19/12/2026), ainda **não publicado**: home, `/privacida
 | S2 | Público da página | ✅ **Quem divide despesas**, casais em destaque; uso individual não anunciado (seção 2). **Pendente:** refletir na proposta (1, Visão) |
 | S3 | Estrutura da home | ✅ Seção 3 |
 | S4 | Textos da home | ✅ Aprovados (seções 3 e 3.1); melhorias serão apontadas com o site em uso |
-| S5 | Hospedagem | ✅ **Cloudflare Pages** (gratuito), site gerado como arquivos estáticos. O site público fica **separado do app para sempre**: site em `instapila.com.br` (Cloudflare), app em `app.instapila.com.br` (VPS). Não há migração e as URLs indexadas não mudam (arquitetura, A16) |
-| S6 | Lista de espera: onde guardar os e-mails | ✅ **Cloudflare D1**, gravado por uma função do Pages (Brevo descartada). Sem e-mail de confirmação na primeira versão; como enviar o aviso de lançamento fica para depois |
+| S5 | Hospedagem | ✅ **Cloudflare Workers** (plano gratuito; em 25/12/2026, no lugar do Pages), site gerado como arquivos estáticos. O site público fica **separado do app para sempre**: site em `instapila.com.br` (Cloudflare), app em `app.instapila.com.br` (VPS). Não há migração e as URLs indexadas não mudam (arquitetura, A16) |
+| S6 | Lista de espera: onde guardar os e-mails | ✅ **Cloudflare D1**, gravado pelo código do Worker (Brevo descartada). Sem e-mail de confirmação na primeira versão; como enviar o aviso de lançamento fica para depois |
 | S7 | Nome do fundador na página | ✅ **Não aparece:** só a marca InstaPila. Dados estruturados sem `Person` |
 | S8 | Tecnologia do site | ✅ **Next.js com páginas estáticas**, coerente com a stack (A1/A2) |
 | S9 | Analytics | ✅ **Cloudflare Web Analytics** (seção 6); inscrições contadas na ferramenta da lista de espera |

@@ -1,13 +1,13 @@
 # InstaPila — Segurança
 
-> Versão 0.1 · 24/12/2026 · Status: análise do site público (`site/`) feita por revisão de código; correções de código aplicadas; pendências de publicação em aberto
+> Versão 0.2 · 25/12/2026 · Status: análise do site público (`site/`) feita por revisão de código; correções de código aplicadas; pendências de publicação em aberto
 > Complementa a [página pública](pagina-publica.md) (5.2) e a [arquitetura](arquitetura.md) (segurança do app: 4.4, 4.9, 8).
 
 ---
 
 ## 1. Escopo
 
-Vale para o **site público**: páginas estáticas e a função `POST /api/lista` (Cloudflare Pages + D1). O app ainda não tem código.
+Vale para o **site público**: páginas estáticas e a função `POST /api/lista` (Cloudflare Workers + D1). O app ainda não tem código.
 
 É uma revisão de código, **não um teste de invasão**. HTTPS, cabeçalhos e regras da Cloudflare só podem ser conferidos com o site no ar. Referência: OWASP Top 10 (2025).
 
@@ -24,7 +24,7 @@ Vale para o **site público**: páginas estáticas e a função `POST /api/lista
 | V5 | ✅ Resolvido (24/12) | Baixo | A resposta da API saía sem cabeçalhos de segurança (`_headers` não vale para funções) | `nosniff` e `Cache-Control: no-store` definidos na função. Testado | A02 Configuração |
 | V6 | 🔴 Pendência — antes de publicar | Alto se ocorrer | Invasão das contas (Cloudflare, Registro.br, GitHub) daria controle do site e da lista | Verificação em duas etapas nas três contas | A07 Autenticação |
 | V7 | 🔴 Pendência — ao criar o e-mail | Médio | Alguém pode enviar mensagens se passando por `@instapila.com.br` | Configurar SPF, DKIM e DMARC no domínio | — |
-| V8 | 🟡 Pendência | Baixo | Os endereços `*.pages.dev` são públicos e podem gravar no banco de produção | Banco separado para as versões de teste | A02 Configuração |
+| V8 | 🟡 Pendência | Baixo | Os endereços `*.workers.dev` são públicos e podem gravar no banco de produção | Banco separado para as versões de teste | A02 Configuração |
 | V9 | 🟡 Pendência | Baixo | Sair da lista e apagar após 12 meses dependem de ação manual (LGPD) | Definir rotina ou link de saída antes do primeiro envio | — |
 | V10 | 🟡 Pendência | Baixo | Sem verificação automática de dependências nem alerta de falha na lista | `npm audit` no CI e aviso de erro da função | A03 / A09 |
 

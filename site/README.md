@@ -18,7 +18,7 @@ npm run preview    # gera o site e abre com a função da lista
 2. Cloudflare Workers: conectar o repositório a um Worker chamado `instapila` (o mesmo `name` do `wrangler.toml`). Path `site`, build `npm run build`, deploy `npx wrangler deploy`. Depois, em Domains & Routes, adicionar `instapila.com.br`.
 3. Domínio: apontar o DNS de `instapila.com.br` (Registro.br) para a Cloudflare; redirecionar `www` para o domínio sem `www` com 301.
 4. E-mail: criar `contato@instapila.com.br` (Email Routing) **antes** de publicar, pois as páginas o citam.
-5. Proteção contra abuso: criar uma regra de limite de requisições para `/api/lista`.
+5. Proteção contra abuso: no domínio, Security > regra de rate limiting para `/api/lista` (5 em 10 s por IP, bloquear). O `wrangler.toml` desliga o `workers.dev`, que escaparia da regra.
 6. Analytics: ativar o Web Analytics e definir `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` no build (ou ativar a injeção automática da Cloudflare, sem a variável; nunca os dois).
 7. Ajustar `PUBLICADO_EM` em `app/site.ts` para o dia da publicação.
 8. Verificar o site no Google Search Console e no Bing Webmaster Tools e enviar `sitemap.xml`.

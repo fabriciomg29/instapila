@@ -1,10 +1,16 @@
 # Onde paramos
 
-> Atualizado em 25/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
+> Atualizado em 26/12/2026 · Arquivo de continuidade entre sessões: o que foi feito por último e o que vem a seguir. Atualizar ao fim de cada tarefa.
 
 ---
 
+## 26/12/2026 — busca
+
+- **Feito:** domínio verificado no Google Search Console (registro TXT no DNS, não apagar) e `sitemap.xml` enviado e processado; indexação da home solicitada; site importado no Bing Webmaster Tools. Regra de limite de envios criada e testada; `workers.dev` desligado no `wrangler.toml` (falta commit e push).
+
 ## 25/12/2026 — publicação
+
+- **Feito:** `instapila.com.br` e `www` ligados ao Worker e abrindo com HTTPS; inscrição real testada pelo usuário. "Always Use HTTPS" e redirecionamento 301 do `www` ativos e conferidos. Email Routing ativo (MX, SPF, DKIM e DMARC conferidos). Recebimento em `contato@` conferido no registro da Cloudflare (encaminhado). Falta o limite de envios.
 
 - **Feito:** depois de inscrever o e-mail, o campo some e o botão, desativado e na largura toda, mostra "Dados enviados para lista de espera" (no lugar do cartão "Pronto, você está na lista!"). Falta commit e push.
 

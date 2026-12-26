@@ -1,6 +1,9 @@
 name = "instapila"
 main = "worker.ts"
 compatibility_date = "2026-12-01"
+# Só o domínio próprio atende: o limite de envios da Cloudflare não vale em *.workers.dev.
+workers_dev = false
+preview_urls = false
 
 # Páginas estáticas. /api/* passa sempre pelo código, mesmo no envio do formulário sem JavaScript.
 [assets]
